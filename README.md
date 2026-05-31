@@ -28,6 +28,11 @@ A step-by-step guide for an optimal setup of [Immich](https://immich.app) on [Un
 | [Google Takeout Migration](https://rorar.github.io/immich-unraid-manual/google-takeout-request-export/) | Export, download, extract, import |
 | [FAQ](https://rorar.github.io/immich-unraid-manual/faq/) | Common questions answered |
 
+## TODO
+
+- [ ] Create a script that guides users through the installation
+- [ ] Evaluate [Zerobyte](https://github.com/nicotsx/zerobyte) as a 3-2-1 backup solution for Immich — Restic-based, end-to-end encrypted, schedules off-site backups of the `library`/`backups` shares to S3/cloud/rclone backends via a web UI
+
 ## Contributing
 
 Found an issue or want to improve the guide? [Open an issue](https://github.com/rorar/immich-unraid-manual/issues) or submit a pull request.
