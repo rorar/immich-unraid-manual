@@ -17,7 +17,7 @@ http://<your-unraid-ip>/Apps?search=folderview3
 5. **Icon (use the following URL):**
 
     ```
-    https://raw.githubusercontent.com/immich-app/immich/refs/heads/main/mobile/packages/ui/showcase/web/icons/apple-icon-180.png )
+    https://raw.githubusercontent.com/immich-app/immich/refs/heads/main/design/immich-logo.png
     ```
 
 6. **Folder WebUI:** On
