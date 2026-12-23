@@ -23,7 +23,7 @@ Then run it inside a tmux session:
 tmux new-session -s takeout 'bash /mnt/user/immich/Takeout/extract-takeout.sh /mnt/user/immich/Takeout'
 ```
 
-The script extracts each archive sequentially, then verifies every file. You will see `OK` or `WARNING` per archive, and any missing files are listed individually.
+The script extracts each archive sequentially, then checks that the archive is intact and that every file exists on disk. You will see `OK` or `WARNING` per archive, and any missing files are listed individually. If an archive is reported as damaged or incomplete, download it again and rerun the script.
 
 **tmux tips:**
 - If you close the terminal, the extraction keeps running in the background
@@ -32,5 +32,5 @@ The script extracts each archive sequentially, then verifies every file. You wil
 
 > [!NOTE]
 > - Extraction can take a while for large libraries. Be patient.
-> - After successful extraction and migration to Immich, you can delete the `.tgz` files to free up space.
+> - After successful extraction and migration to Immich, you can delete the `.tgz` files to free up space. Only do this if the script reported `OK` for every archive.
 > - Keep the extracted files and your Google Photos library until you've verified everything imported correctly into Immich.

@@ -178,7 +178,7 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
     - Then run this command in the Unraid terminal:
 
         ```bash
-        docker logs immich-machine-learning 2>&1 | grep -i "execution providers" | tail -1 | grep -qv "'CPUExecutionProvider'" && echo "GPU acceleration: ACTIVE" || echo "GPU acceleration: NOT ACTIVE (CPU only)"
+        docker logs immich-machine-learning 2>&1 | grep -i "execution providers" | tail -1 | grep -qE "(CUDA|OpenVINO|MIGraphX|ROCM)ExecutionProvider" && echo "GPU acceleration: ACTIVE" || echo "GPU acceleration: NOT ACTIVE (CPU only)"
         ```
 
     - If it says **NOT ACTIVE**, check your device mappings and driver setup
