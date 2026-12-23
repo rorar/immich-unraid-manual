@@ -37,8 +37,8 @@ http://<your-unraid-ip>/Docker/AddContainer
 4. Fill out:
     - **IMMICH_URL:** `http://immich-server:2283` (uses container name since both are on `immich_internal`)
     - **IMMICH_API_KEY_ADMIN:** Paste in your Immich API-Key from Sektion [Create an API-Key](immich-setup-verify-and-configure.md#create-an-api-key)
-    - **IMMICH_USERNAME_1:** <your Immich admin email address> (the one you use to log in to the Immich web UI)
-    - **IMMICH_PASSWORD_1:** <your Immich admin password> (the one you use to log in to the Immich web UI)
+    - **IMMICH_USERNAME_1:** `<your Immich admin email address>` (the one you use to log in to the Immich web UI)
+    - **IMMICH_PASSWORD_1:** `<your Immich admin password>` (the one you use to log in to the Immich web UI)
     - **IMMICH_API_KEY_USER_1** Can be the same as IMMICH_API_KEY_ADMIN or you can create a separate API key for the user account in Immich and use that here for better security practices (recommended)
 5. Click **Save config** to save your Immich connection settings.
 

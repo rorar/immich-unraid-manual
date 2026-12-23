@@ -16,11 +16,11 @@ http://<your-unraid-ip>/Apps?search=firefox+linuxserver
 4. If you already have a Firefox container setup, choose to name the new container something like "firefox-takeout-export" to differentiate it from any other Firefox containers you may have.
 5. During the installation process, scroll down and click on ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button }
 6. To map the Download Path to the `immich` share, set the "Config Type" to `Path` (It's automatically pre-set)
-   1. Name: `takeout-export`
-   2. Container Path: `/config/Downloads`
-   3. Host Path: `/mnt/user/immich/Takeout`
-   4. Access Mode: `Read/Write`
-   5. → Hit ![Save](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Save.png){: .inline-button } to add the path mapping
+    1. Name: `takeout-export`
+    2. Container Path: `/config/Downloads`
+    3. Host Path: `/mnt/user/immich/Takeout`
+    4. Access Mode: `Read/Write`
+    5. → Hit ![Save](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Save.png){: .inline-button } to add the path mapping
 7. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the installation of the Firefox container with the new path mapping.
 
 ![Firefox Template - Edit Configuration](assets/images/Unraid%20-%20Template%20Firefox%20-%20Edit%20Config%20-%20Add%20Path.png)

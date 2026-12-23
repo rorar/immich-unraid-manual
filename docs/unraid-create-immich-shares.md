@@ -46,6 +46,7 @@ Click on ![Add Share](assets/images/Unraid%20-%20Tab%20Shares%20-%20Button%20Add
 - **Included disk(s):** `All`
   (BUT you can exclude disks if you want to dedicate specific disks for other purposes or if you have a mix of HDDs and SSDs in your array and want to keep the immich share on the HDDs. Also usable if you've got untrusted disks in your array that you don't want to use for immich storage.)
 - **Excluded disk(s):** `None`
-- **Mover actions:** `Cache -> Array`
+- **Mover action:** `Array -> Cache`
+  (keeps the generated files on the cache. If files spilled over to the array, the mover brings them back. `Cache -> Array` would move your thumbnails to the slower HDDs.)
 
 → Hit ![Add Share](assets/images/Unraid%20-%20Tab%20Shares%20-%20Button%20Add%20Share.png){: .inline-button } to create the share.
