@@ -18,7 +18,7 @@
 
         But you can manually build one by yourself OR choose a template from the preset dropdown. You can also change this later in the settings.
 
-8. Recommendation: Follow the 3-2-1 backup strategy. You can set this up later.
+8. Set up a backup before you delete photos anywhere else. Immich explains what you need in [Backup and restore](https://docs.immich.app/administration/backup-and-restore). In this setup, the important folders are `library`, `upload` and `backups` in `/mnt/user/immich/`, and `profile` in `/mnt/user/immich-gen/`. The automatic database dump alone is no backup of your photos.
 9. Click your account icon (top right) → **Administration** → **Settings** and set up Immich to your liking.
 
     ![Immich account menu with the Administration button](assets/images/Immich%20-%20Account%20Menu.png)

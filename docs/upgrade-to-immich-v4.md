@@ -48,10 +48,12 @@ The database holds your albums, people, faces and all other information about yo
 3. Wait a few minutes, then check the log:
 
     ```bash
-    docker logs immich-server 2>&1 | grep -iE "migration|drift" | tail -5
+    docker logs immich-server 2>&1 | grep -iE "drift|geodata import" | tail -5
     ```
 
-    The upgrade is complete when you see `No schema drift detected`.
+    The upgrade is complete when you see `No schema drift detected` and `Geodata import completed`.
+
+    > **Do not stop the server before the import is completed.** After the first start, Immich imports a new list of place names in the background. If you see `Detected schema drift` with missing `geodata_places` indexes, the import was interrupted. Restart `immich-server` and wait until it is completed.
 
 4. Open Immich and check that your photos, albums and people are there
 

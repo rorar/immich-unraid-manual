@@ -22,7 +22,7 @@ http://<your-unraid-ip>:2283/user-settings?isOpen=api-keys
 
 ## Cleanup Google Photos
 
-If you have verified that all your photos have been successfully migrated to Immich and you no longer need your Google Photos library, you can choose to delete your Google Photos library to free up space.
+If you have verified that all your photos have been successfully migrated to Immich and you no longer need your Google Photos library, you can choose to delete your Google Photos library to free up space. Set up a [backup of your Immich photos](https://docs.immich.app/administration/backup-and-restore) first.
 
 > [!CAUTION]
 > Make sure to double-check that everything is working correctly in Immich and that you have backups of your photos before deleting your Google Photos library. This action is irreversible and can't be undone.
