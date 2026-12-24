@@ -101,6 +101,25 @@ def check_field_names(docs: str, templates: dict[str, ET.Element]) -> None:
         errors.append(f"The guide names the field {name}, but no template has it")
 
 
+def check_template_names(page: str, templates: dict[str, ET.Element]) -> None:
+    """The table on the download page must use the names that the app store shows."""
+    names = {template.findtext("Name") for template in templates.values()}
+    for name in sorted(set(re.findall(r"^\| `((?:immich|photomigrator)[a-z-]*)`", page, re.MULTILINE)) - names):
+        errors.append(f"The guide names the template {name}, but no linked template has this name")
+
+
+def check_buttons(docs: Path) -> None:
+    """Show a button as an image if the guide has an image of it."""
+    pages = {path: path.read_text(encoding="utf-8") for path in sorted(docs.glob("*.md"))}
+    buttons = {name for text in pages.values() for name in re.findall(r"!\[([^\]]+)\]\([^)]+\)\{: \.inline-button", text)}
+    for path, text in pages.items():
+        for number, line in enumerate(text.splitlines(), 1):
+            # A name after an arrow is a menu item, for example Settings -> Docker
+            for name in re.findall(r"(?<!\u2192 )\*\*([^*]+)\*\*", line):
+                if name in buttons:
+                    errors.append(f"{path}:{number} shows the button '{name}' as text, but there is an image of it")
+
+
 def check_database(templates: dict[str, ET.Element], immich: str) -> None:
     compose = fetch(f"{RAW}/immich-app/immich/{immich}/docker/docker-compose.yml").decode()
     expected = re.search(r"image: (ghcr\.io/immich-app/postgres:[^\s@]+)", compose)[1]
@@ -156,6 +175,8 @@ def main() -> int:
     templates = load_linked_files(docs, args.templates_ref)
     check_container_names(docs, templates)
     check_field_names(docs, templates)
+    check_template_names((args.docs / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
+    check_buttons(args.docs)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
     check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))

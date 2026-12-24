@@ -220,7 +220,7 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
     If you chose a GPU-accelerated ML template (CUDA, OpenVINO, or ROCm), verify that the GPU is being used:
 
     - Upload a photo and wait for face detection / smart search to process (the provider log appears on first model load, not on container startup)
-    - Then run this command in the Unraid terminal. It shows which hardware Immich selected for the last model:
+    - Then run this command in the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal. It shows which hardware Immich selected for the last model:
 
         ```bash
         docker logs immich-machine-learning 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' \n' ' ' | grep -oE "execution providers to \[[^]]*\]" | tail -1

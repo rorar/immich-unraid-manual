@@ -31,7 +31,7 @@ You need about 25 GB of free space for the ROCm image.
 
 1. Install the template `immich-machine-learning-rocm` as described in [Step 7](setup-machine-learning.md). Did you install it before 25 December 2026? Then follow [Add the switch to an existing container](#add-the-switch-to-an-existing-container) instead.
 2. Set **ROCM_OLDER_CARD** to `true`
-3. Click **Apply**
+3. Click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
 4. Open the log of the container and wait 5 to 10 minutes. During this time, Unraid shows the container as "unhealthy".
 5. Check that the log shows these lines:
 
@@ -46,7 +46,7 @@ The libraries are stored in the model cache, so later starts are fast.
 
 Unraid does not add new fields to installed containers, so add them once by hand:
 
-1. Edit `immich-machine-learning` and turn on **Advanced View** at the top right
+1. Click the icon of `immich-machine-learning`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on **Advanced View** at the top right
 2. Paste this line into **Post Arguments**:
 
     ```
@@ -57,7 +57,7 @@ Unraid does not add new fields to installed containers, so add them once by hand
 4. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } and add a **Variable** with the name and key `ROCM_OLDER_CARD` and the value `true`
 5. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**). If the field does not exist, add it as a variable too.
 6. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
-7. Click **Apply** and continue with step 4 of the previous section
+7. Click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } and continue with step 4 of the previous section
 
 ## The first photos take longer
 
@@ -69,7 +69,7 @@ You do not need to do anything. If the new image has a different ROCm version, t
 
 ## If it does not work
 
-Open the Unraid terminal (`http://<your-unraid-ip>/Terminal`) and run this command. It finds the most common problems and says what to do. It only reads settings and logs, and changes nothing.
+Open the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal (`http://<your-unraid-ip>/Terminal`) and run this command. It finds the most common problems and says what to do. It only reads settings and logs, and changes nothing.
 
 ```bash
 wget -qO- https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/check-rocm.sh | bash

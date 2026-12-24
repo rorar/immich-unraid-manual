@@ -16,9 +16,9 @@ http://<your-unraid-ip>/Settings/DockerSettings
 ```
 
 1. Go to **Settings** → **Docker** and turn on **Advanced View** (top right corner)
-2. Set **Enable Docker** to `No` and click **Apply**. The network setting can only be changed while Docker is stopped.
+2. Set **Enable Docker** to `No` and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }. The network setting can only be changed while Docker is stopped.
 3. Set **Preserve user defined networks** to `Yes`
-4. Set **Enable Docker** to `Yes` and click **Apply**
+4. Set **Enable Docker** to `Yes` and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
 
 Afterwards, the page shows `Yes` next to **Preserve user defined networks**:
 
