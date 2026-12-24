@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,7 @@ from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com"
 TEMPLATES = f"{RAW}/rorar/unraid-templates"
+GUIDE = f"{RAW}/rorar/immich-unraid-manual/main/"
 # Template variables that contain the name of another container
 HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
 # Immich looks up this name by default, without a template variable
@@ -35,8 +37,15 @@ def fetch(url: str) -> bytes:
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except urllib.error.URLError as error:
+            # Try again if the server has a short problem, but not if the file is missing
+            if attempt == 3 or getattr(error, "code", 500) < 500:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def latest_release(repo: str) -> str:
@@ -51,6 +60,11 @@ def load_linked_files(docs: str, ref: str) -> dict[str, ET.Element]:
     """Open every raw GitHub link in the guide and return the templates."""
     templates = {}
     for url in sorted(set(re.findall(rf"{re.escape(RAW)}/[^\s)`>\"]+", docs))):
+        if url.startswith(GUIDE):
+            # Files of this repository: check the local copy, because a new file is not on main yet
+            if not Path(url.removeprefix(GUIDE)).is_file():
+                errors.append(f"Dead link to a file of this repository: {url}")
+            continue
         try:
             content = fetch(url.replace(f"{TEMPLATES}/main/", f"{TEMPLATES}/{ref}/"))
         except urllib.error.HTTPError as error:

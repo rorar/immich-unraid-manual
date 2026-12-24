@@ -69,7 +69,26 @@ You do not need to do anything. If the new image has a different ROCm version, t
 
 ## If it does not work
 
-Immich machine learning starts in every case, but without the libraries it fails on an older card. The log lines with `[rocm-extra]` show the reason:
+Open the Unraid terminal (`http://<your-unraid-ip>/Terminal`) and run this command. It finds the most common problems and says what to do. It only reads settings and logs, and changes nothing.
+
+```bash
+wget -qO- https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/check-rocm.sh | bash
+```
+
+Example of the output:
+
+```
+OK       The container exists and uses the ROCm image
+OK       Graphics card found: gfx1010
+PROBLEM  The image does not support gfx1010, and ROCM_OLDER_CARD is not set to true
+         -> Edit immich-machine-learning, set ROCM_OLDER_CARD to true, and click Apply.
+```
+
+Does your container have a different name? Then add it to the end: `| bash -s -- <container-name>`
+
+### Log lines
+
+You can also read the log of the container yourself. Immich machine learning starts in every case, but without the libraries it fails on an older card. The log lines with `[rocm-extra]` show the reason:
 
 | Log line | What to do |
 |---|---|

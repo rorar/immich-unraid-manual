@@ -3,6 +3,7 @@
 | Script | For whom | Purpose | Changes something? |
 |---|---|---|---|
 | [`extract-takeout.sh`](extract-takeout.sh) | Readers of the guide | Extracts Google Takeout `.tgz` archives and checks them. The guide links to it in Phase 2.5, so do not move or rename it. | Writes the extracted files next to the archives |
+| [`check-rocm.sh`](check-rocm.sh) | Readers with an AMD card | Finds out why machine learning does not work with ROCm, and says what to do. The guide links to it, so do not move or rename it. | Nothing |
 | [`check_guide.py`](check_guide.py) | GitHub Actions, on every pull request and once a week | Checks that the guide matches the templates and the current versions of Immich and PhotoMigrator, and that all links to templates and icons work | Nothing |
 | [`dev/rehearse-upgrade.sh`](dev/rehearse-upgrade.sh) | Maintainers, before a new Immich or PostgreSQL version goes into the guide | Restores a database backup into its own containers, upgrades Immich and PostgreSQL, and compares the contents before and after | Only its own containers (`rehearsal-*`) and the folder that you name |
 | [`dev/measure-video-codecs.sh`](dev/measure-video-codecs.sh) | Maintainers, to check the codec table in Step 10 with a new GPU | Measures which video codecs a GPU can encode, with the ffmpeg of Immich and a generated test video | Only a temporary folder |
