@@ -42,9 +42,6 @@ You need about 25 GB of free space for the ROCm image.
 
 The libraries are stored in the model cache, so later starts are fast.
 
-> [!NOTE]
-> Leave **Use Tailscale** off for this container, otherwise the switch has no effect. Only `immich-server` uses this container, so it does not need Tailscale.
-
 ## Add the switch to an existing container
 
 Unraid does not add new fields to installed containers, so add them once by hand:
@@ -56,10 +53,11 @@ Unraid does not add new fields to installed containers, so add them once by hand
     bash -c 'S=/cache/rocm-extra/start.sh && test "$ROCM_OLDER_CARD" = true && (test -s $S || curl -fsSL --remove-on-error --create-dirs -o $S https://raw.githubusercontent.com/rorar/unraid-templates/main/scripts/start-rocm-older-amd.sh) && exec bash $S || exec python -m immich_ml'
     ```
 
-3. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } and add a **Variable** with the name and key `ROCM_OLDER_CARD` and the value `true`
-4. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**). If the field does not exist, add it as a variable too.
-5. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
-6. Click **Apply** and continue with step 4 of the previous section
+3. Write `--group-add video -e ORG_CMD=` into **Extra Parameters**. The second part makes the switch work with **Use Tailscale** too.
+4. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } and add a **Variable** with the name and key `ROCM_OLDER_CARD` and the value `true`
+5. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**). If the field does not exist, add it as a variable too.
+6. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
+7. Click **Apply** and continue with step 4 of the previous section
 
 ## The first photos take longer
 
@@ -78,4 +76,4 @@ Immich machine learning starts in every case, but without the libraries it fails
 | `ERROR: The build failed` | Check the internet connection of the server, then restart the container |
 | `ERROR: The test failed` | Your card does not work with ROCm. Use the CPU template. |
 | `No AMD card found` | Check that `/dev/kfd` exists on the server and that the container has this device |
-| No line with `[rocm-extra]` | Check that **ROCM_OLDER_CARD** is `true` and that **Use Tailscale** is off |
+| No line with `[rocm-extra]` | Check that **ROCM_OLDER_CARD** is `true`. If you use Tailscale for this container, also check that **Extra Parameters** contains `-e ORG_CMD=`. |
