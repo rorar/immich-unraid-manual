@@ -35,6 +35,8 @@ A step-by-step guide for an optimal setup of [Immich](https://immich.app) on [Un
 
 ## Contributing
 
+The helper scripts for tests are described in [scripts/README.md](scripts/README.md), and the rules for this repository in [AGENTS.md](AGENTS.md). The container templates are in [rorar/unraid-templates](https://github.com/rorar/unraid-templates).
+
 Found an issue or want to improve the guide? [Open an issue](https://github.com/rorar/immich-unraid-manual/issues) or submit a pull request.
 
 ## Credits
