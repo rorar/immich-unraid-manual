@@ -33,7 +33,7 @@ The `immich` share on the array is used for storing the downloaded Google Takeou
 On a custom Docker network, containers communicate directly by container name and internal port. The database (5432), Valkey (6379), and machine learning (3003) containers do not need exposed ports - they are only accessed by the Immich server internally. Not exposing these ports is actually more secure since it prevents external access to your database and cache.
 Only the Immich server needs a port mapping (2283) so you can access the web UI from your browser.
 
-**Did you install the database before 25 December 2026?** The older template had a port field, and Unraid opened port 5432 for your whole home network. Immich does not need it. To close the port, edit the database container, click **Remove** next to **Port: PostgreSQL**, and click **Apply**. Keep the port only if you connect to the database from another device.
+**Did you install the database before 25 December 2026?** The older template had a port field, and Unraid opened port 5432 for your whole home network. Immich does not need it. To close the port, edit the database container, click ![Remove](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Remove.png){: .inline-button } next to **Port: PostgreSQL**, and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }. Keep the port only if you connect to the database from another device.
 
 ## Q: Why does a container fail with an `/etc/localtime` error?
 **A:** On some Unraid 7.3.x systems, a container does not start and shows this error:
@@ -45,8 +45,8 @@ error while creating mount source path '/etc/localtime': mkdir /etc/localtime: f
 Set the timezone again, so that Unraid recreates this file:
 
 1. Open `http://<your-unraid-ip>/Settings/DateTime`
-2. Change the timezone to a different one and click **Apply**
-3. Change it back to your timezone and click **Apply**
+2. Change the timezone to a different one and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
+3. Change it back to your timezone and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
 4. Start the container again
 
 This solution comes from the [Unraid forum](https://forums.unraid.net/topic/98064-support-blakeblackshear-frigate/page/63/#findComment-1622528).
@@ -54,23 +54,23 @@ This solution comes from the [Unraid forum](https://forums.unraid.net/topic/9806
 ## Q: Why are my container settings gone when I edit a container?
 **A:** Older versions of this guide saved the templates to `/boot/config/plugins/dockerMan/templates-user/`. Unraid also stores your own settings in this folder, as `my-<container name>.xml`. If both files contain the same container name, Unraid can open the original template with its default values.
 
-Your settings are still in the `my-*.xml` file, unless you clicked **Apply** in the form with the default values. To fix this, move the original templates out of the folder:
+Your settings are still in the `my-*.xml` file, unless you clicked ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } in the form with the default values. To fix this, move the original templates out of the folder:
 
-1. Open the Unraid terminal: `http://<your-unraid-ip>/Terminal`
+1. Open the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal: `http://<your-unraid-ip>/Terminal`
 2. Run this command. It only moves the templates from this guide and does not touch your `my-*.xml` files:
 
     ```bash
     mkdir -p /boot/config/plugins/dockerMan/templates && cd /boot/config/plugins/dockerMan/templates-user && for f in immich-*.xml photomigrator.xml; do [ -f "$f" ] && mv "$f" ../templates/; done
     ```
 
-3. Go to the **Docker** tab and click **Check for Updates**, so that Unraid looks up the templates again
-4. Edit the container and check that your settings are there **before** you click **Apply**
+3. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab and click ![Check for Updates](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Check%20for%20Updates.png){: .inline-button }, so that Unraid looks up the templates again
+4. Edit the container and check that your settings are there **before** you click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
 
 ## Q: Why does the database not start and show `PGDATA is on 'fuseblk'`?
 **A:** The database folder is on an Unraid user share (`/mnt/user/...`). Newer database images, such as PostgreSQL 19, refuse this file system. The older image `18-vectorchord0.5.3-pgvector0.8.1` still accepts it. Edit the database container and change **Path: DB Data** from `/mnt/user/appdata/immich-vectorchord-db/` to `/mnt/cache/appdata/immich-vectorchord-db/`. If your pool has a different name, replace `cache` with that name. Both paths lead to the same files, as long as your `appdata` share is stored on that pool.
 
 ## Q: Why is `immich-server` always "unhealthy"?
-**A:** Older templates check the server with `wget`, but the Immich v4 image does not contain this program. Immich itself works. To fix the status, edit the container, turn on **Advanced View** and replace this part in **Extra Parameters**:
+**A:** Older templates check the server with `wget`, but the Immich v4 image does not contain this program. Immich itself works. To fix the status, edit the container, turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button } and replace this part in **Extra Parameters**:
 
 ```
 --health-cmd="wget --no-verbose --tries=1 --spider http://localhost:2283/api/server/ping || exit 1"

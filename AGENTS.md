@@ -15,6 +15,7 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 - A push to `main` publishes the site at once. Use a branch and a pull request.
 - Indent nested lists and code blocks inside lists with 4 spaces.
 - Write placeholders such as `<your-unraid-ip>` as inline code. The browser hides them otherwise.
+- Show a button as an image if `assets/images/` has one. Copy the notation from another page, with `{: .inline-button }`.
 - Icons belong into `templates/docker_icons/` of unraid-templates. Do not link to icons in other projects.
 - State which versions a page was tested with, and name what was not tested.
 

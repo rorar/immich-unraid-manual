@@ -26,7 +26,7 @@ Immich v4 does not work with version 2 of the mobile app. Update the app on all 
 
 The database holds your albums, people, faces and all other information about your photos. It does not hold the photos themselves.
 
-1. Open the Unraid terminal: `http://<your-unraid-ip>/Terminal`
+1. Open the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal: `http://<your-unraid-ip>/Terminal`
 2. Create the backup. This only reads the database, so Immich can keep running:
 
     ```bash
@@ -43,7 +43,7 @@ The database holds your albums, people, faces and all other information about yo
 
 ## 3. Upgrade Immich to v4
 
-1. Go to the **Docker** tab and click **Check for Updates**
+1. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab and click ![Check for Updates](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Check%20for%20Updates.png){: .inline-button }
 2. Update `immich-server` and `immich-machine-learning`
 3. Wait a few minutes, then check the log:
 
@@ -65,7 +65,7 @@ The machine learning service downloads new models after the upgrade. The first p
 
 Older templates check the server with `wget`. The v4 image does not contain this program, so Unraid shows `immich-server` as "unhealthy" although it works.
 
-1. Edit `immich-server` and turn on **Advanced View**
+1. Click the icon of `immich-server`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button }
 2. In **Extra Parameters**, replace `--health-cmd="wget --no-verbose --tries=1 --spider http://localhost:2283/api/server/ping || exit 1"` with:
 
     ```
@@ -85,22 +85,22 @@ Immich recommends a cache folder for the server since v4.
     - **Container Path:** `/cache`
     - **Host Path:** `/mnt/user/appdata/immich/server-cache/`
     - **Access Mode:** `Read/Write`
-3. Click **Add**, then **Apply**
+3. Click ![Add](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Add.png){: .inline-button }, then ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }
 
 ### Database port
 
 The older database template opened port 5432 for your whole home network. Immich does not need this port, because the containers talk to each other inside `immich_internal`.
 
 1. Stop `immich-server`
-2. Edit `immich-vectorchord-db` and click **Remove** next to **Port: PostgreSQL**
-3. Click **Apply**, then start `immich-server`
+2. Click the icon of `immich-vectorchord-db`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and click ![Remove](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Remove.png){: .inline-button } next to **Port: PostgreSQL**
+3. Click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }, then start `immich-server`
 
 Keep the port only if you connect to the database from another device.
 
 ### Hardware acceleration
 
 - **Video:** Older versions of this guide recommended VP9. NVIDIA and AMD cards cannot encode VP9, so your CPU does this work. Choose a codec from the [codec table](immich-setup-verify-and-configure.md#2-choose-your-video-codec).
-- **Machine learning on older AMD cards** (Polaris, Vega, RX 5000): the ROCm image does not support them without help. You have two options: add the missing libraries with [ROCm on Older AMD Cards](rocm-older-amd-cards.md), or use the CPU. For the CPU, edit `immich-machine-learning` and change **Repository** to `ghcr.io/immich-app/immich-machine-learning:release`.
+- **Machine learning on older AMD cards** (Polaris, Vega, RX 5000): the ROCm image does not support them without help. You have two options: turn on the switch `ROCM_OLDER_CARD` as described in [ROCm on Older AMD Cards](rocm-older-amd-cards.md#add-the-switch-to-an-existing-container), or use the CPU. For the CPU, edit `immich-machine-learning` and change **Repository** to `ghcr.io/immich-app/immich-machine-learning:release`.
 
 ## 5. Optional: upgrade to PostgreSQL 19
 
@@ -119,7 +119,7 @@ Immich v4 still works with PostgreSQL 18. The Immich team recommends version 19 
     If your pool has a different name, replace `cache` with that name here and in the next steps.
 
 3. Stop `immich-server`
-4. Edit the container `immich-vectorchord-db` and turn on **Advanced View**. Change two values, then click **Apply**:
+4. Click the icon of `immich-vectorchord-db`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button }. Change two values, then click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }:
     - **Repository:** `ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade`
     - **Path: DB Data:** `/mnt/cache/appdata/immich-vectorchord-db/`
 5. Check the log. Continue only if you see `Major upgrade 18 -> 19 complete`:

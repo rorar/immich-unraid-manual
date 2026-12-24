@@ -20,7 +20,7 @@ http://<your-unraid-ip>/Docker/AddContainer
     | `/app/config` | `/mnt/user/appdata/photomigrator/config` | Config files (Config.ini, docker.conf) |
     | `/app/data/admin` | **`/mnt/user/immich/Takeout`** | Folder that contains your `google-takeout` folder |
 
-4. Set **PHOTOMIGRATOR_BOOTSTRAP_ADMIN_PASS** to a password of your choice, and **PHOTOMIGRATOR_WEB_SECRET** to a long random text (for example from `openssl rand -hex 32` in the Unraid terminal)
+4. Set **PHOTOMIGRATOR_BOOTSTRAP_ADMIN_PASS** to a password of your choice, and **PHOTOMIGRATOR_WEB_SECRET** to a long random text (for example from `openssl rand -hex 32` in the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal)
 5. Set **Network** to `immich_internal` (so PhotoMigrator can reach Immich by container name)
 6. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
 7. Access the PhotoMigrator web UI at `http://<your-unraid-ip>:6078/app/`

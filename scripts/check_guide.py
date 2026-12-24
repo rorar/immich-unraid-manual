@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,7 @@ from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com"
 TEMPLATES = f"{RAW}/rorar/unraid-templates"
+GUIDE = f"{RAW}/rorar/immich-unraid-manual/main/"
 # Template variables that contain the name of another container
 HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
 # Immich looks up this name by default, without a template variable
@@ -35,8 +37,15 @@ def fetch(url: str) -> bytes:
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith("https://api.github.com/"):
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except urllib.error.URLError as error:
+            # Try again if the server has a short problem, but not if the file is missing
+            if attempt == 3 or getattr(error, "code", 500) < 500:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def latest_release(repo: str) -> str:
@@ -51,6 +60,11 @@ def load_linked_files(docs: str, ref: str) -> dict[str, ET.Element]:
     """Open every raw GitHub link in the guide and return the templates."""
     templates = {}
     for url in sorted(set(re.findall(rf"{re.escape(RAW)}/[^\s)`>\"]+", docs))):
+        if url.startswith(GUIDE):
+            # Files of this repository: check the local copy, because a new file is not on main yet
+            if not Path(url.removeprefix(GUIDE)).is_file():
+                errors.append(f"Dead link to a file of this repository: {url}")
+            continue
         try:
             content = fetch(url.replace(f"{TEMPLATES}/main/", f"{TEMPLATES}/{ref}/"))
         except urllib.error.HTTPError as error:
@@ -78,6 +92,32 @@ def check_container_names(docs: str, templates: dict[str, ET.Element]) -> None:
                 f"Container name '{host}' is needed by {user}, but no template creates it "
                 "and no page tells the reader to set it"
             )
+
+
+def check_field_names(docs: str, templates: dict[str, ET.Element]) -> None:
+    """Bold names such as **DB_PORT** are fields that readers look for in the Unraid form."""
+    fields = {c.get(key) for t in templates.values() for c in t.findall("Config") for key in ("Name", "Target")}
+    for name in sorted(set(re.findall(r"\*\*([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+):?\*\*", docs)) - fields):
+        errors.append(f"The guide names the field {name}, but no template has it")
+
+
+def check_template_names(page: str, templates: dict[str, ET.Element]) -> None:
+    """The table on the download page must use the names that the app store shows."""
+    names = {template.findtext("Name") for template in templates.values()}
+    for name in sorted(set(re.findall(r"^\| `((?:immich|photomigrator)[a-z-]*)`", page, re.MULTILINE)) - names):
+        errors.append(f"The guide names the template {name}, but no linked template has this name")
+
+
+def check_buttons(docs: Path) -> None:
+    """Show a button as an image if the guide has an image of it."""
+    pages = {path: path.read_text(encoding="utf-8") for path in sorted(docs.glob("*.md"))}
+    buttons = {name for text in pages.values() for name in re.findall(r"!\[([^\]]+)\]\([^)]+\)\{: \.inline-button", text)}
+    for path, text in pages.items():
+        for number, line in enumerate(text.splitlines(), 1):
+            # A name after an arrow is a menu item, for example Settings -> Docker
+            for name in re.findall(r"(?<!\u2192 )\*\*([^*]+)\*\*", line):
+                if name in buttons:
+                    errors.append(f"{path}:{number} shows the button '{name}' as text, but there is an image of it")
 
 
 def check_database(templates: dict[str, ET.Element], immich: str) -> None:
@@ -134,6 +174,9 @@ def main() -> int:
     immich = latest_release("immich-app/immich")
     templates = load_linked_files(docs, args.templates_ref)
     check_container_names(docs, templates)
+    check_field_names(docs, templates)
+    check_template_names((args.docs / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
+    check_buttons(args.docs)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
     check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))

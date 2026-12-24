@@ -11,7 +11,7 @@
 | GPU/iGPU      | Not required | Intel 7th Gen. with Quick Sync, NVIDIA Gen. Pascal+, AMD (see note)          | RTX 3060/4060 12GB             |
 
 > [!NOTE]
-> - **AMD:** Video transcoding works with Polaris or newer. GPU acceleration for machine learning works without extra steps with RDNA 2 or newer (RX 6000, RX 7000, RX 9000). Older cards need [extra libraries](rocm-older-amd-cards.md).
+> - **AMD:** Video transcoding works with Polaris or newer. GPU acceleration for machine learning works without extra steps with RDNA 2 or newer (RX 6000, RX 7000, RX 9000). Older cards need [one more setting](rocm-older-amd-cards.md), and so do the [RX 6600 and RX 6700](choose-gpu-platform.md#amd-cards-that-need-an-extra-setting).
 > - **Docker storage:** The machine learning image for AMD (ROCm) needs about 25 GB, and Immich recommends 35 GB of free space for it. The Unraid default for the Docker image is 20 GB, which is too small. Check the size under **Settings** → **Docker** before you install it.
 
 ## Pre-requisites

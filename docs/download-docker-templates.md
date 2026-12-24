@@ -6,15 +6,21 @@ You can get the templates in two ways. Both lead to the same settings form, so t
 
 All templates of this guide are in the Unraid app store.
 
-1. Go to the **Apps** tab
-2. Search for the template name from the table
-3. Check that the author is **rorar**, because the store has other Immich templates too
-4. Click **Install**. Unraid opens the settings form.
+Quicklink to all templates of this guide (paste into your browser while logged into Unraid):
+
+```
+http://<your-unraid-ip>/Apps?search=rorar+immich
+```
+
+1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar immich`
+2. Choose the template from the table
+3. Check that it comes from **rorar's Repository**, because the store has other Immich templates too
+4. Click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }. Unraid opens the settings form.
 5. Fill out the form with the values from the step in the last column
 
 | Template | Needed for | Settings |
 |---|---|---|
-| `immich-vectorchord-db-official` | Everyone | [Step 5](setup-postgresql.md) |
+| `immich-vectorchord-db` | Everyone | [Step 5](setup-postgresql.md) |
 | `immich-valkey` | Everyone | [Step 6](setup-valkey.md) |
 | `immich-machine-learning-cpu`, `-cuda`, `-openvino` or `-rocm` | Everyone, choose one ([Step 3](choose-gpu-platform.md)) | [Step 7](setup-machine-learning.md) |
 | `immich-server-cpu`, `-qsv-vaapi` or `-nvenc` | Everyone, choose one ([Step 3](choose-gpu-platform.md)) | [Step 8](setup-immich-server.md) |
@@ -22,7 +28,7 @@ All templates of this guide are in the Unraid app store.
 | `immich-power-tools` | Optional | [Immich Power Tools](immich-power-tools.md) |
 
 > [!IMPORTANT]
-> Install the containers one after the other, in the order of the table. In Steps 5 to 8, skip the instructions to click **Add Container** and to select a template. Everything else stays the same, including the **Name** that you have to change.
+> Install the containers one after the other, in the order of the table. In Steps 5 to 8, skip the instructions to click ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button } and to select a template. Everything else stays the same, including the **Name** that you have to change in Steps 7 and 8.
 
 ## Option B: Download in the terminal
 
@@ -74,7 +80,7 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-openvino.xml
 ```
 
-#### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000), older cards with [extra libraries](rocm-older-amd-cards.md):
+#### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000), older cards with [ROCM_OLDER_CARD](rocm-older-amd-cards.md):
 ```bash
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-rocm.xml
 ```
