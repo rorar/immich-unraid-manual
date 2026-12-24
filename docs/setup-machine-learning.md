@@ -17,5 +17,6 @@ http://<your-unraid-ip>/Docker/AddContainer
 4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
 
 > [!NOTE]
+> - Older AMD cards (Polaris, Vega, RX 5000) need the CPU template. See [Step 3](choose-gpu-platform.md).
 > - The first startup will be slow as ML models are downloaded. This is normal.
 > - You don't need to set a port. See [FAQ](faq.md#q-do-i-need-to-set-ports-while-using-immich_internal).

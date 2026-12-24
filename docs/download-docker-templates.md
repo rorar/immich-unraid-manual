@@ -15,25 +15,15 @@ Open the Unraid web interface and open the terminal (click the ![Terminal](asset
 > Do not save the templates to `templates-user`. Unraid stores your own settings there as `my-<container name>.xml`. If the original template is in the same folder, Unraid can open it in place of your settings, and your changes seem to be lost. Did you follow an older version of this guide? See the [FAQ](faq.md#q-why-are-my-container-settings-gone-when-i-edit-a-container).
 
 ## PostgreSQL
-Choose between stability and latest features:
 
-| Option | Image | VectorChord | pgvector | Status |
-|--------|-------|-------------|----------|--------|
-| **Stable** | `ghcr.io/immich-app/postgres:18-vectorchord0.5.3-pgvector0.8.1` | 0.5.3 | 0.8.1 | Tested by Immich team |
-| Experimental | `tensorchord/vchord-postgres:pg18-v1.1.1` | 1.1.1 | 0.8.2 | Latest, less tested |
+The official database image of the Immich team, with PostgreSQL 19 and VectorChord 1.5.0:
 
-> [!NOTE]
-> You COULD use VectorChord 1.0.0+ (See [#23845](https://github.com/immich-app/immich/pull/23845)) or 1.1.1 (See [this discussion](https://github.com/immich-app/immich/discussions/23830#discussioncomment-15956803)). The 0.5.3 version is more stable and tested extensively with Immich. If you want to try the latest, use the experimental template.
-
-### **PostgreSQL database by Immich** — RECOMMENDED (stable, tested by Immich team):
 ```bash
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-postgres-official.xml
 ```
 
-### **PostgreSQL database by VectorChord** — EXPERIMENTAL (latest VectorChord 1.1.1, less tested with Immich):
-```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-vectorchord-db.xml
-```
+> [!NOTE]
+> Older versions of this guide also offered an experimental template (`immich-vectorchord-db`). It is outdated now, because the official image has a newer VectorChord version. Existing installations can keep it.
 
 ## **Valkey** (cache/message broker):
 ```bash
@@ -58,7 +48,7 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-openvino.xml
 ```
 
-### **AMD ROCm:**
+### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000):
 ```bash
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-rocm.xml
 ```

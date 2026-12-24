@@ -9,7 +9,7 @@
 5. Log in with the admin account you created
 6. Go through the initial setup steps in the web UI
 7. If asked for "[Storage Template](https://docs.immich.app/administration/storage-template/)":
-    1. Enable the toggle to enable it.
+    1. Select a folder structure, for example **YYYY/MM/DD**.
     2. I'd recommend the following template (which results in the folder/file structure `/YYYY/MM/DD/filename`) for better organization of your library:
 
         ```
@@ -19,7 +19,9 @@
         But you can manually build one by yourself OR choose a template from the preset dropdown. You can also change this later in the settings.
 
 8. Recommendation: Follow the 3-2-1 backup strategy. You can set this up later.
-9. Go to `Account Icon (Top right) → Account Settings → Administration` and set up Immich to your liking.
+9. Click your account icon (top right) → **Administration** → **Settings** and set up Immich to your liking.
+
+    ![Immich account menu with the Administration button](assets/images/Immich%20-%20Account%20Menu.png)
 
 ## Administration Settings
 
@@ -56,7 +58,20 @@ http://<your-unraid-ip>:2283/admin/system-settings?isOpen=external-library+notif
 > 2. **External Library Periodic Scanning** — index new/changed files
 > 3. **Nightly Tasks** — process the newly indexed data
 >
+> The default times of Immich v4 do not follow this order. These values do:
+>
+> | Setting | Default | Recommended |
+> |---|---|---|
+> | Database Dump Settings → Cron expression | `0 2 * * *` (02:00) | `0 23 * * *` (23:00) |
+> | External Library → Periodic Scanning | `0 0 * * *` (00:00) | Keep the default |
+> | Nightly Tasks Settings → Start time | 00:00 | 01:00 |
+> | Integrity checks | 03:00 | Keep the default, or see the note below |
+> | Appdata Backup plugin | – | 05:00 or later |
+>
 > This way, if something goes wrong during library indexing, you already have a clean database backup from before it started.
+
+> [!NOTE]
+> **Integrity checks** are on by default. The checksum check reads your original files for up to 1 hour every night, so your HDDs spin up. If your disks should sleep, change its cron expression to once a week, for example `0 3 * * 0` (Sunday, 03:00).
 
 ### Image Settings
 
@@ -66,16 +81,17 @@ Quicklink to the relevant settings page:
 http://<your-unraid-ip>:2283/admin/system-settings?isOpen=image+thumbnail-settings+preview-settings+fullsize-settings
 ```
 
-**Or navigate manually:** Administration → System Settings → Image
+**Or navigate manually:** Administration → Settings → Image Settings
 
 #### Thumbnail Settings
 
 Under **Image → Thumbnail Settings** (small thumbnails used in the main timeline and grid views):
 
-- **Format:** `JPEG` (default: WebP. JPEG is faster to encode and has broader compatibility. WebP produces smaller files but is slower.)
-- **Resolution:** `480p` (default: 250p. Higher resolution thumbnails look sharper in the timeline grid, especially on high-DPI displays.)
+- **Format:** `JPEG` (default: WebP. JPEG is faster to encode and has broader compatibility. WebP produces smaller files but is slower. JPEG XL compresses best, but not all browsers and apps can show it.)
+- **Resolution:** `480p` (default: 360p. Higher resolution thumbnails look sharper in the timeline grid, especially on high-DPI displays.)
 - **Quality:** `80` (default. 1-100, higher is better but produces larger files.)
-- **Progressive:** Off (default. Encode JPEG progressively for gradual loading. No effect on WebP.)
+- **Effort:** Medium (default. No effect on JPEG.)
+- **Progressive:** Off (default. Encode JPEG progressively for gradual loading. No effect on other formats.)
 
 #### Preview Settings
 
@@ -109,7 +125,7 @@ Quicklink to the relevant settings page:
 http://<your-unraid-ip>:2283/admin/system-settings?isOpen=video-transcoding+transcoding-policy+machine-learning+encoding-options+hardware-acceleration
 ```
 
-**Or navigate manually:** Administration → System Settings → Video Transcoding
+**Or navigate manually:** Administration → Settings → Video Transcoding Settings
 
 #### 1. Hardware Acceleration Settings
 
@@ -122,36 +138,65 @@ Under **Video Transcoding → Hardware Acceleration**, set the **Acceleration AP
 | `immich-server-qsv-vaapi` (AMD) | VAAPI |
 | `immich-server-nvenc` (NVIDIA) | NVENC |
 
-- **Hardware decoding:** Enable (recommended) - accelerates both decoding and encoding
+- **Hardware decoding:** On (default) - accelerates both decoding and encoding
 - **Constant quality mode:** Auto (recommended)
 - **Temporal AQ:** Leave disabled unless you have a modern NVIDIA GPU (NVENC only)
-- **Preferred hardware device:** Leave empty unless you have multiple GPUs
+- **Preferred hardware device:** Keep `auto` unless you have multiple GPUs
 
-#### 2. Transcode Policy
+![Hardware Acceleration settings in Immich v4](assets/images/Immich%20-%20System%20Settings%20-%20Hardware%20Acceleration.png)
+
+#### 2. Choose your video codec
+
+Immich keeps your original videos. It only creates a second version for devices that cannot play the original. H.264 plays everywhere, and HEVC needs less space but does not play in every browser.
+
+Not every GPU can encode every codec. If the GPU cannot, Immich retries on the CPU. That works, but it is much slower and puts a high load on your server.
+
+| Hardware | Recommended codec | VP9 on the GPU? |
+|---|---|---|
+| All, best compatibility | `H.264` | – |
+| NVIDIA | `HEVC` to save space | No |
+| AMD | `HEVC` to save space | No |
+| Intel 11th to 14th Gen., Ice Lake, N100, Core Ultra (except 200V), Arc A-Series | `HEVC` or `VP9` | Yes |
+| Intel Core Ultra 200V (Lunar Lake), Arc B-Series | `HEVC` | No |
+| Intel 7th to 10th Gen. (except Ice Lake) | `HEVC` | Do not rely on it |
+| CPU only | `H.264` | – |
+
+A test on an AMD RX 5600 XT with a 20-second 1080p video shows the difference:
+
+| Setting | Encoded by | Time | File size |
+|---|---|---|---|
+| H.264, preset `ultrafast` | GPU | 6 s | 50 MB |
+| HEVC, preset `medium`, CRF 28 | GPU | 4 s | 21 MB |
+| VP9, preset `veryslow`, CRF 31 | CPU, after 2 failed attempts on the GPU | 235 s | 31 MB |
+
+The test video contains a lot of artificial noise, so the file sizes are larger than for normal videos.
 
 > [!NOTE]
-> The Transcoding settings below are recommendations for a good balance of disk usage and quality. You can adjust them based on your needs and preferences. For best compatibility, consider using Immich's default settings.
+> Older versions of this guide recommended VP9 with the preset `veryslow` for everyone. If you use NVIDIA or AMD, change these settings.
+>
+> Sources: [Immich hardware transcoding](https://docs.immich.app/features/hardware-transcoding), [Intel media driver](https://github.com/intel/media-driver), [NVIDIA support matrix](https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new). We only tested the AMD card ourselves.
+
+#### 3. Transcode Policy
 
 Under **Video Transcoding → Transcode Policy**:
 
-- **Transcode policy:** `Only videos not in an accepted format` (default - only transcodes incompatible videos)
-- **Accepted video codecs:** `VP9` (For Apple iOS devices below iOS 14, choose `H.264` instead for better compatibility)
-- **Accepted audio codecs:** `opus` (For Apple iOS devices below iOS 17 and Android devices below Android 10, choose `AAC` instead for better compatibility)
-- **Accepted containers:** Deselect all (everything will be transcoded to MP4)
+- **Transcode policy:** `Only videos not in an accepted format` (default)
+- **Accepted video codecs:** `H.264` (default). Add `HEVC` if all your devices can play it. Then Immich does not convert most iPhone videos.
+- **Accepted audio codecs:** `AAC`, `MP3` and `Opus` (default)
+- **Accepted containers:** Keep the default
 
-#### 3. Encoding Options
-
-> [!NOTE]
-> The Encoding settings below are recommendations for a good balance of disk usage and quality. You can adjust them based on your needs and preferences. For best compatibility, consider using Immich's default settings.
+#### 4. Encoding Options
 
 Under **Video Transcoding → Encoding Options**:
 
-- **Video codec:** `VP9` (For Apple iOS devices below iOS 14, choose `H.264` instead for better compatibility)
-- **Audio codec:** `opus` (For Apple iOS devices below iOS 17 and Android devices below Android 10, choose `AAC` instead for better compatibility)
-- **Target resolution:** `Original` (avoid unnecessary re-encoding if the original resolution is already suitable)
-- **Constant rate factor (-crf):** `31` for VP9 / `23` for H.264. Lower = better quality but larger files. Typical values: 23 for H.264, 28 for HEVC, 31 for VP9, 35 for AV1.
-- **Preset:** `veryslow` (best quality and compression, but slowest encoding speed. You can choose `slow` or `medium` for faster encoding at the cost of larger file sizes.)
+- **Video codec:** The codec from the table above (default: `h264`)
+- **Audio codec:** `aac` (default, plays everywhere)
+- **Target resolution:** `Original` keeps the full quality. The default `720p` saves space.
+- **Constant rate factor (-crf):** `23` for H.264, `28` for HEVC, `31` for VP9. Lower = better quality but larger files.
+- **Preset:** `ultrafast` (default). With a GPU, you can choose `medium` for smaller files. On the CPU, slow presets take a long time.
 - **Threads:** `0` (default - auto, uses all available CPU cores)
+
+![Encoding Options in Immich v4](assets/images/Immich%20-%20System%20Settings%20-%20Encoding%20Options.png)
 
 Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png){: .inline-button } after making changes.
 
@@ -175,23 +220,25 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
     If you chose a GPU-accelerated ML template (CUDA, OpenVINO, or ROCm), verify that the GPU is being used:
 
     - Upload a photo and wait for face detection / smart search to process (the provider log appears on first model load, not on container startup)
-    - Then run this command in the Unraid terminal:
+    - Then run this command in the Unraid terminal. It shows which hardware Immich selected for the last model:
 
         ```bash
-        docker logs immich-machine-learning 2>&1 | grep -i "execution providers" | tail -1 | grep -qE "(CUDA|OpenVINO|MIGraphX|ROCM)ExecutionProvider" && echo "GPU acceleration: ACTIVE" || echo "GPU acceleration: NOT ACTIVE (CPU only)"
+        docker logs immich-machine-learning 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' \n' ' ' | grep -oE "execution providers to \[[^]]*\]" | tail -1
         ```
 
-    - If it says **NOT ACTIVE**, check your device mappings and driver setup
-    - For details, check the full log:
+    - Compare the first entry in the list:
+
+        - NVIDIA: `CUDAExecutionProvider`
+        - Intel: `OpenVINOExecutionProvider`
+        - AMD: `MIGraphXExecutionProvider`
+        - CPU only: `CPUExecutionProvider`
+
+    - No output? Immich did not load a model yet. Upload another photo and try again.
+    - The list only shows the selection. Check that the log has no errors, such as `failed` or `rocBLAS error`:
 
         ```bash
-        docker logs immich-machine-learning 2>&1 | grep -i "execution providers"
+        docker logs --tail 50 immich-machine-learning
         ```
-
-        - NVIDIA: `['CUDAExecutionProvider', 'CPUExecutionProvider']`
-        - Intel: `['OpenVINOExecutionProvider', 'CPUExecutionProvider']`
-        - AMD: `['MIGraphXExecutionProvider', 'CPUExecutionProvider']`
-        - CPU only: `['CPUExecutionProvider']`
 
 > [!NOTE]
 > **Not migrating from Google Photos?** You're done! Immich is ready to use.
@@ -211,8 +258,11 @@ http://<your-unraid-ip>:2283/user-settings?isOpen=api-keys
 
 1. Go to `Account Icon (Top right) → Account Settings → API Keys`
 2. Click **New API Key**
-3. Grant **ALL** access by clicking "Select All"
+3. Grant **ALL** access by clicking **Select all**
 4. Click **Create**
+
+    ![New API Key dialog in Immich v4](assets/images/Immich%20-%20New%20API%20Key.png)
+
 5. Copy the API key and store it securely — you won't be able to see it again.
 
 > [!TIP]

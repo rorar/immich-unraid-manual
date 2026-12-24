@@ -16,7 +16,9 @@ graph TD
     C --> C2[ML: immich-machine-learning-openvino]
 
     D --> D1[Server: immich-server-qsv-vaapi]
-    D --> D2[ML: immich-machine-learning-rocm]
+    D --> D2{RDNA 2 or newer?}
+    D2 -->|Yes| D3[ML: immich-machine-learning-rocm]
+    D2 -->|No| D4[ML: immich-machine-learning]
 
     E --> E1[Server: immich-server]
     E --> E2[ML: immich-machine-learning]
@@ -26,5 +28,11 @@ graph TD
 |-----|-------------------------------|------------------------|
 | **None / CPU only** | `immich-server` | `immich-machine-learning` |
 | **Intel iGPU** (N100, UHD, Iris) | `immich-server-qsv-vaapi` | `immich-machine-learning-openvino` |
-| **AMD** (Polaris+) | `immich-server-qsv-vaapi` | `immich-machine-learning-rocm` |
+| **AMD RDNA 2 or newer** (RX 6000, RX 7000, RX 9000) | `immich-server-qsv-vaapi` | `immich-machine-learning-rocm` |
+| **Older AMD** (Polaris, Vega, RX 5000) | `immich-server-qsv-vaapi` | `immich-machine-learning` (CPU) |
 | **NVIDIA** (Pascal+) | `immich-server-nvenc` | `immich-machine-learning-cuda` |
+
+> [!NOTE]
+> **Why not ROCm for older AMD cards?** The ROCm image of Immich v4.0.1 has no support files for them. In our test, an RX 5600 XT failed as soon as Immich loaded the first model. The CPU template works with every card.
+>
+> **RX 6600 and RX 6700:** The image only has files for the larger RDNA 2 cards. Immich describes a workaround: add the variable `HSA_OVERRIDE_GFX_VERSION` with the value `10.3.0` to the machine learning container. We did not test it.

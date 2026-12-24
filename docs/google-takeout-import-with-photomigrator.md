@@ -20,9 +20,10 @@ http://<your-unraid-ip>/Docker/AddContainer
     | `/app/config` | `/mnt/user/appdata/photomigrator/config` | Config files (Config.ini, docker.conf) |
     | `/app/data/admin` | **`/mnt/user/immich/Takeout`** | Folder that contains your `google-takeout` folder |
 
-4. Set **Network** to `immich_internal` (so PhotoMigrator can reach Immich by container name)
-5. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
-6. Access the PhotoMigrator web UI at `http://<your-unraid-ip>:6078/app/`
+4. Set **PHOTOMIGRATOR_BOOTSTRAP_ADMIN_PASS** to a password of your choice, and **PHOTOMIGRATOR_WEB_SECRET** to a long random text (for example from `openssl rand -hex 32` in the Unraid terminal)
+5. Set **Network** to `immich_internal` (so PhotoMigrator can reach Immich by container name)
+6. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
+7. Access the PhotoMigrator web UI at `http://<your-unraid-ip>:6078/app/`
 
 > [!NOTE]
 > The mount target is `/app/data/admin` because PhotoMigrator's file browser uses per-user subdirectories. The default `admin` user browses under `/app/data/admin/`. With this mapping, your `google-takeout` folder appears under **Browse** → **Home (data)** in the web UI.
@@ -37,7 +38,7 @@ These steps match PhotoMigrator 5.0.0. Older versions have a different layout.
 
 ### Set Immich settings
 1. Open the PhotoMigrator web UI at `http://<your-unraid-ip>:6078/app/`
-2. Login with default credentials — User: `admin` / Password: `admin123`
+2. Log in as `admin` with the password that you set in the template. If you used an older template without this field, the password is `admin123`. Change it, because it is publicly known.
 3. Go to **Settings** → **Service credentials** → **Immich Photos**
 4. Fill out:
     - **URL** (`IMMICH_URL`): `http://immich-server:2283` (uses container name since both are on `immich_internal`)
@@ -45,7 +46,9 @@ These steps match PhotoMigrator 5.0.0. Older versions have a different layout.
     - **Sign in with:** `API key`
     - **API key user** (`IMMICH_API_KEY_USER_1`): Paste in your Immich API key from section [Create an API-Key](immich-setup-verify-and-configure.md#create-an-api-key)
     - Leave the optional fields empty
-5. Click **Save config** to save your Immich connection settings.
+5. Click **Save config** and confirm with **Overwrite** to save your Immich connection settings.
+
+![Immich settings in PhotoMigrator 5](assets/images/PhotoMigrator%20-%20Settings%20-%20Immich%20Photos.png)
 
 ### Prepare your photo library
 
@@ -57,10 +60,16 @@ These steps match PhotoMigrator 5.0.0. Older versions have a different layout.
 3. Open the folder that matches your export (double-click):
     - `zip`: `google-takeout`
     - `tar`: `google-takeout`, then `Takeout`
-4. Click **Use Current** to set the path
+4. Click **Use Current** to set the path. The dialog only shows folders, so your `zip` files are not listed.
+
+    ![Folder dialog in PhotoMigrator with the google-takeout folder](assets/images/PhotoMigrator%20-%20Select%20Folder.png)
+
 5. Optionally change settings, but the defaults should be fine
 6. Click **Run**. PhotoMigrator opens the **Activity** page.
 7. The log asks `Do you want to continue? (yes/no)`. Click **Yes** below the log, otherwise nothing happens.
+
+    ![PhotoMigrator waits for a confirmation below the log](assets/images/PhotoMigrator%20-%20Activity%20-%20Confirm.png)
+
 8. Grab a cup of coffee - the procedure can take a while depending on your photo library size
 
 The result is a new folder. It contains `ALL_PHOTOS` (sorted by year and month) and `Albums` (one folder per album):
@@ -71,9 +80,12 @@ The result is a new folder. It contains `ALL_PHOTOS` (sorted by year and month) 
 ### Import your Google Takeout photo library to Immich
 1. Go to **Immich Photos** in the sidebar
 2. Under **Choose an action**, select **Upload All**
+
+    ![Upload All in PhotoMigrator](assets/images/PhotoMigrator%20-%20Immich%20Photos%20-%20Upload%20All.png)
+
 3. Click **Browse** next to **Input Folder**, open the `..._processed_<date>` folder from the previous section, and click **Use Current**
 4. Leave **Albums Folders** empty. PhotoMigrator finds the `Albums` folder and creates one Immich album per subfolder.
-5. Click **Run** to start your library import. If the log asks for a confirmation, click **Yes**.
+5. Click **Run** to start your library import. The log asks for a confirmation again. Click **Yes**.
 
 > [!NOTE]
 > - The import process can take a while depending on the size of your library and your network speed. Be patient and monitor the logs for progress and any potential issues.

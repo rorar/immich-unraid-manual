@@ -56,6 +56,7 @@ nav:
     - "Phase 2.5: Extract tar Archives": google-takeout-extract-tar-archives.md
     - "Phase 3: Import with PhotoMigrator": google-takeout-import-with-photomigrator.md
   - Extras:
+    - Upgrade to Immich v4: upgrade-to-immich-v4.md
     - Immich Power Tools: immich-power-tools.md
     - Cleanup After Migration: cleanup-after-migration.md
   - FAQ: faq.md

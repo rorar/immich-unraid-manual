@@ -4,18 +4,22 @@
 
 | Component     | Minimum      | Recommended                                                                  | Large Libraries (500K+ assets) |
 |---------------|--------------|------------------------------------------------------------------------------|--------------------------------|
-| RAM           | 4 GB         | 8 GB                                                                         | 32-64 GB                       |
+| RAM           | 6 GB         | 8 GB                                                                         | 32-64 GB                       |
 | CPU           | 2 cores      | 4 cores                                                                      | 8+ cores (modern AMD/Intel)    |
 | OS Storage    | 50 GB SSD    | 100 GB NVMe                                                                  | 250 GB+ NVMe                   |
 | Media Storage | Variable     | NVMe/SSD for DB, `encoded-video`, `profile` and `thumbs`                     | SSD for DB + HDD for media     |
-| GPU/iGPU      | Not required | Intel 7th Gen. with Quick Sync, NVIDIA Gen. Pascal+, AMD Gen. Polaris+       | RTX 3060/4060 12GB             |
+| GPU/iGPU      | Not required | Intel 7th Gen. with Quick Sync, NVIDIA Gen. Pascal+, AMD (see note)          | RTX 3060/4060 12GB             |
+
+> [!NOTE]
+> - **AMD:** Video transcoding works with Polaris or newer. GPU acceleration for machine learning needs RDNA 2 or newer (RX 6000, RX 7000, RX 9000). See [Step 3](choose-gpu-platform.md).
+> - **Docker storage:** The machine learning image for AMD (ROCm) needs about 25 GB, and Immich recommends 35 GB of free space for it. The Unraid default for the Docker image is 20 GB, which is too small. Check the size under **Settings** → **Docker** before you install it.
 
 ## Pre-requisites
 - If you want to migrate from Google Photos to Immich:
   - Google Account with photos stored in Google Photos
   - Up to an day of patience for the Google Takeout *export and download process* (depending on the size of your library, it can take a while)
 - 2 hours of time to set up and configure everything (depending on your familiarity with Unraid and Docker, it may take more or less time)
-- Unraid Server with Docker support
+- Unraid Server 7.0 or later with Docker support (FolderView3 does not support older versions)
 - Unraid Community Applications plugin installed
 - FolderView 3 plugin installed (for managing container start order)
 - Basic understanding of Unraid and Docker
