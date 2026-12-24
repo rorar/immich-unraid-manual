@@ -24,7 +24,7 @@ http://<your-unraid-ip>/Docker/AddContainer
 
 ## Variables
 
-The defaults are right for most servers. Click **Show more settings** in the template to see the fields that are marked with "more settings".
+The defaults are right for most servers. Click ![Show more settings](assets/images/Unraid%20-%20Template%20general%20-%20Show%20more%20settings.png){: .inline-button } in the template to see the fields that are marked with "more settings".
 
 | Variable | Default | When to change it |
 |---|---|---|

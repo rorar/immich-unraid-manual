@@ -12,10 +12,10 @@ Quicklink to all templates of this guide (paste into your browser while logged i
 http://<your-unraid-ip>/Apps?search=rorar+immich
 ```
 
-1. Open the quicklink, or go to the **Apps** tab and search for `rorar immich`
+1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar immich`
 2. Choose the template from the table
 3. Check that it comes from **rorar's Repository**, because the store has other Immich templates too
-4. Click **Install**. Unraid opens the settings form.
+4. Click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }. Unraid opens the settings form.
 5. Fill out the form with the values from the step in the last column
 
 | Template | Needed for | Settings |

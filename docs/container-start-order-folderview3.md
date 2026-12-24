@@ -10,7 +10,7 @@ Quicklink to search for FolderView3 (paste into your browser while logged into U
 http://<your-unraid-ip>/Apps?search=folderview3
 ```
 
-1. Go to **Apps** → search for **FolderView3** → Install
+1. Go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab → search for **FolderView3** → ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }
 2. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab
 3. Scroll down and click ![Add Folder](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add-Folder%20%28FolderView3%29.png){: .inline-button }
 4. **Name:** `Immich`

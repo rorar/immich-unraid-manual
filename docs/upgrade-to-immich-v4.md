@@ -43,7 +43,7 @@ The database holds your albums, people, faces and all other information about yo
 
 ## 3. Upgrade Immich to v4
 
-1. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab and click **Check for Updates**
+1. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab and click ![Check for Updates](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Check%20for%20Updates.png){: .inline-button }
 2. Update `immich-server` and `immich-machine-learning`
 3. Wait a few minutes, then check the log:
 
@@ -65,7 +65,7 @@ The machine learning service downloads new models after the upgrade. The first p
 
 Older templates check the server with `wget`. The v4 image does not contain this program, so Unraid shows `immich-server` as "unhealthy" although it works.
 
-1. Click the icon of `immich-server`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on **Advanced View**
+1. Click the icon of `immich-server`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button }
 2. In **Extra Parameters**, replace `--health-cmd="wget --no-verbose --tries=1 --spider http://localhost:2283/api/server/ping || exit 1"` with:
 
     ```
@@ -119,7 +119,7 @@ Immich v4 still works with PostgreSQL 18. The Immich team recommends version 19 
     If your pool has a different name, replace `cache` with that name here and in the next steps.
 
 3. Stop `immich-server`
-4. Click the icon of `immich-vectorchord-db`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on **Advanced View**. Change two values, then click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }:
+4. Click the icon of `immich-vectorchord-db`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button }. Change two values, then click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }:
     - **Repository:** `ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade`
     - **Path: DB Data:** `/mnt/cache/appdata/immich-vectorchord-db/`
 5. Check the log. Continue only if you see `Major upgrade 18 -> 19 complete`:

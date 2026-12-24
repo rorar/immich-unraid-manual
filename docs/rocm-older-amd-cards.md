@@ -46,7 +46,7 @@ The libraries are stored in the model cache, so later starts are fast.
 
 Unraid does not add new fields to installed containers, so add them once by hand:
 
-1. Click the icon of `immich-machine-learning`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on **Advanced View** at the top right
+1. Click the icon of `immich-machine-learning`, select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button } and turn on ![Advanced View](assets/images/Unraid%20-%20Template%20general%20-%20Switch%20Advanced%20View.png){: .inline-button } at the top right
 2. Paste this line into **Post Arguments**:
 
     ```
@@ -55,7 +55,7 @@ Unraid does not add new fields to installed containers, so add them once by hand
 
 3. Write `--group-add video -e ORG_CMD=` into **Extra Parameters**. The second part makes the switch work with **Use Tailscale** too.
 4. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } and add a **Variable** with the name and key `ROCM_OLDER_CARD` and the value `true`
-5. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**). If the field does not exist, add it as a variable too.
+5. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under ![Show more settings](assets/images/Unraid%20-%20Template%20general%20-%20Show%20more%20settings.png){: .inline-button }). If the field does not exist, add it as a variable too.
 6. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
 7. Click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } and continue with step 4 of the previous section
 

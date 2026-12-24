@@ -34,7 +34,7 @@ tail -f /mnt/user/immich/Takeout/extract.log
 
 ### Option B: with tmux
 
-Unraid does not include `tmux`. On Unraid 7.3.4 or later, install the plugin **Tmux Terminal Manager (TTM) v2** from the **Apps** tab first. Then run the script inside a tmux session:
+Unraid does not include `tmux`. On Unraid 7.3.4 or later, install the plugin **Tmux Terminal Manager (TTM) v2** from the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab first. Then run the script inside a tmux session:
 ```bash
 tmux new-session -s takeout 'bash /mnt/user/immich/Takeout/google-takeout/extract-takeout.sh /mnt/user/immich/Takeout/google-takeout'
 ```
