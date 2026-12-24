@@ -11,21 +11,40 @@ Quicklink to the Unraid terminal (paste into your browser while logged into Unra
 http://<your-unraid-ip>/Terminal
 ```
 
-Open the Unraid web interface and open the terminal (click the ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } icon in the top right corner of the navigation bar). The following commands use a `tmux` session so the extraction continues even if you close the web terminal.
+Open the Unraid web interface and open the terminal (click the ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } icon in the top right corner of the navigation bar). The extraction can take hours, so the commands below keep it running even if you close the web terminal.
 
 First, download the extraction script:
 ```bash
-wget -O /mnt/user/immich/Takeout/extract-takeout.sh https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/extract-takeout.sh
+wget -O /mnt/user/immich/Takeout/google-takeout/extract-takeout.sh https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/extract-takeout.sh
 ```
 
-Then run it inside a tmux session:
+Then start it with **one** of the following options.
+
+### Option A: without a plugin
+
+This works on every Unraid version. Start the extraction in the background:
 ```bash
-tmux new-session -s takeout 'bash /mnt/user/immich/Takeout/extract-takeout.sh /mnt/user/immich/Takeout'
+nohup bash /mnt/user/immich/Takeout/google-takeout/extract-takeout.sh /mnt/user/immich/Takeout/google-takeout > /mnt/user/immich/Takeout/extract.log 2>&1 &
 ```
+
+Watch the progress. Press `Ctrl+C` to stop watching, the extraction keeps running:
+```bash
+tail -f /mnt/user/immich/Takeout/extract.log
+```
+
+### Option B: with tmux
+
+Unraid does not include `tmux`. On Unraid 7.3.4 or later, install the plugin **Tmux Terminal Manager (TTM) v2** from the **Apps** tab first. Then run the script inside a tmux session:
+```bash
+tmux new-session -s takeout 'bash /mnt/user/immich/Takeout/google-takeout/extract-takeout.sh /mnt/user/immich/Takeout/google-takeout'
+```
+
+### Check the result
 
 The script extracts each archive sequentially, then checks that the archive is intact and that every file exists on disk. You will see `OK` or `WARNING` per archive, and any missing files are listed individually. If an archive is reported as damaged or incomplete, download it again and rerun the script.
 
-**tmux tips:**
+**tmux tips (option B):**
+
 - If you close the terminal, the extraction keeps running in the background
 - To reattach: `tmux attach -t takeout`
 - To check if it's still running: `tmux ls`
@@ -33,4 +52,4 @@ The script extracts each archive sequentially, then checks that the archive is i
 > [!NOTE]
 > - Extraction can take a while for large libraries. Be patient.
 > - After successful extraction and migration to Immich, you can delete the `.tgz` files to free up space. Only do this if the script reported `OK` for every archive.
-> - Keep the extracted files and your Google Photos library until you've verified everything imported correctly into Immich.
+> - Keep the `.tgz` files and your Google Photos library until you've verified everything imported correctly into Immich.

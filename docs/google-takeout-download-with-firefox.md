@@ -18,12 +18,17 @@ http://<your-unraid-ip>/Apps?search=firefox+linuxserver
 6. To map the Download Path to the `immich` share, set the "Config Type" to `Path` (It's automatically pre-set)
     1. Name: `takeout-export`
     2. Container Path: `/config/Downloads`
-    3. Host Path: `/mnt/user/immich/Takeout`
+    3. Host Path: `/mnt/user/immich/Takeout/google-takeout`
     4. Access Mode: `Read/Write`
     5. → Hit ![Save](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Save.png){: .inline-button } to add the path mapping
 7. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the installation of the Firefox container with the new path mapping.
 
 ![Firefox Template - Edit Configuration](assets/images/Unraid%20-%20Template%20Firefox%20-%20Edit%20Config%20-%20Add%20Path.png)
+
+> [!IMPORTANT]
+> The screenshot shows an older host path. Use `/mnt/user/immich/Takeout/google-takeout`, including the `google-takeout` subfolder. PhotoMigrator refuses files that are directly in the `Takeout` folder.
+>
+> Did you already download your files to `/mnt/user/immich/Takeout`? Create the `google-takeout` subfolder and move the files there. You don't need to download them again.
 
 8.  Open the Firefox container's web UI
 9.  You may be prompted with an SSL warning since the container is using a self-signed certificate. You can safely bypass this warning by clicking on "Advanced" and then "Accept the Risk and Continue" to proceed to the Firefox web UI.
@@ -32,7 +37,7 @@ http://<your-unraid-ip>/Apps?search=firefox+linuxserver
 12. When prompted for giving Google/Alphabet your data, click "Deny All" (or similar)
 13. Open the email from Google Takeout
 14. Click on the download link(s) for your export.
-15. Your export files will start downloading directly to the `immich` share on your Unraid server in the `Takeout` folder that we mapped to the Firefox container.
+15. Your export files will start downloading directly to the `immich` share on your Unraid server in the `Takeout/google-takeout` folder that we mapped to the Firefox container.
 
 > [!NOTE]
 > - The download speed may vary based on your internet connection and the size of your export. Be patient, especially if you have a large library. Grab a coffee or two while you wait! :coffee:
