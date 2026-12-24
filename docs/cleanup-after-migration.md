@@ -10,7 +10,7 @@ The Firefox container was only needed for downloading the Google Takeout export.
 
 1. Go to the **Docker** tab
 2. Click on the Firefox container and select **Remove**
-3. Delete the Firefox appdata at `/mnt/user/appdata/firefox-takeout-export/` (or whatever name you chose) to free up space and remove any saved browser data (cookies, sessions, cached login credentials)
+3. Delete the Firefox appdata at `/mnt/user/appdata/firefox-takeout-export/` (check the path in the container settings before you remove the container) to free up space and remove any saved browser data (cookies, sessions, cached login credentials)
 
 ## Cleanup API Keys
 

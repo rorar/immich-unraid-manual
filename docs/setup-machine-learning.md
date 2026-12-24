@@ -18,5 +18,5 @@ http://<your-unraid-ip>/Docker/AddContainer
 
 > [!NOTE]
 > - Older AMD cards (Polaris, Vega, RX 5000) need the CPU template. See [Step 3](choose-gpu-platform.md).
-> - The first startup will be slow as ML models are downloaded. This is normal.
+> - The models (more than 2 GB) are downloaded when you upload the first photo. Face recognition and search start after that.
 > - You don't need to set a port. See [FAQ](faq.md#q-do-i-need-to-set-ports-while-using-immich_internal).

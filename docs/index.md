@@ -32,6 +32,8 @@ Just a friendly recommendation to test Immich without setting it up yourself fir
 This guide is intended for NEW setups of Immich on Unraid.
 
 ### Out of Scope:
+Did you install Immich with an older version of this guide? Follow [Upgrade to Immich v4](upgrade-to-immich-v4.md). The rest of this section is about other installations.
+
 Upgrading existing Immich setups as it *requires significant changes* to the existing setup and *data migration*.
 If you have an existing Immich setup on Unraid and want to optimize it for better performance, I would recommend **backing up your data**, setting up a new instance of Immich following this guide and then migrating your data from the old instance to the new one.
 

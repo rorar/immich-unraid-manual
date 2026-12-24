@@ -5,7 +5,7 @@
 1. Click on the `Immich` folder in Docker and hit ![Start](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Start.png){: .inline-button } (this will start all containers in the correct order)
 2. Wait a few minutes for the server and all dependent services to initialize
 3. Access Immich at `http://<your-unraid-ip>:2283`
-4. Create an admin account with your email and a strong password (you'll need this to log in to the web UI)
+4. Create an admin account with your email and a strong password, if you did not do this in [Step 8](setup-immich-server.md)
 5. Log in with the admin account you created
 6. Go through the initial setup steps in the web UI
 7. If asked for "[Storage Template](https://docs.immich.app/administration/storage-template/)":
@@ -30,7 +30,7 @@
 Quicklink to the relevant settings page in Immich Admin UI:
 
 ```
-http://<your-unraid-ip>:2283/admin/system-settings?isOpen=external-library+notifications+library-watching+library-scanning+nightly-tasks+backup
+http://<your-unraid-ip>:2283/admin/system-settings?isOpen=external-library+notifications+library-watching+library-scanning+nightly-tasks+backup+integrity-checks
 ```
 
 > [!WARNING]
@@ -233,7 +233,7 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
         - AMD: `MIGraphXExecutionProvider`
         - CPU only: `CPUExecutionProvider`
 
-    - No output? Immich did not load a model yet. Upload another photo and try again.
+    - No output? Immich did not load a model yet. The first download has more than 2 GB and can take several minutes. Wait, then run the command again.
     - The list only shows the selection. Check that the log has no errors, such as `failed` or `rocBLAS error`:
 
         ```bash
@@ -242,7 +242,10 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
 
 > [!NOTE]
 > **Not migrating from Google Photos?** You're done! Immich is ready to use.
-> If you want to migrate, continue with [Create an API-Key](#create-an-api-key) below, then proceed to [Google Takeout Phase 3: PhotoMigrator](google-takeout-import-with-photomigrator.md).
+> If you want to migrate, continue with [Create an API-Key](#create-an-api-key) below, then proceed:
+>
+> - `zip` export: [Google Takeout Phase 3: PhotoMigrator](google-takeout-import-with-photomigrator.md)
+> - `tar` export: first [Phase 2.5: Extract tar Archives](google-takeout-extract-tar-archives.md), then Phase 3
 
 ---
 
