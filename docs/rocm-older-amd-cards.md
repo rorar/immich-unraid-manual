@@ -7,10 +7,10 @@ The ROCm image of Immich v4.0.1 contains two libraries that only support newer c
 - `rocBLAS error: Cannot read ... TensileLibrary.dat ... for GPU arch : gfx1010`
 - `Worker was sent SIGSEGV!`
 
-A script builds both libraries for your card, from the source code of AMD. It does not change the image.
+The template `immich-machine-learning-rocm` has a switch for older cards. If the switch is on, the container builds both libraries for your card at the first start, from the source code of AMD.
 
 > [!NOTE]
-> We tested this with an RX 5600 XT (`gfx1010`), Immich v4.0.1 and Unraid 7.3.2. Other cards are untested, but the script checks its own result. If the check fails, use the CPU template.
+> We tested this with an RX 5600 XT (`gfx1010`), Immich v4.0.1 and Unraid 7.3.2. Other cards are untested. The container compares a calculation of the card with the CPU before it uses the libraries.
 
 ## What you get
 
@@ -25,39 +25,41 @@ Times per photo on an RX 5600 XT, compared with the CPU of the same server (Ryze
 
 The results of the card and the CPU were the same in our test, except for tiny rounding differences.
 
-## Build the libraries
+## Turn on the switch
 
-You need about 25 GB of free space for the ROCm image, and about 5 to 10 minutes.
+You need about 25 GB of free space for the ROCm image.
 
-1. Open the Unraid terminal: `http://<your-unraid-ip>/Terminal`
-2. Download the script:
+1. Install the template `immich-machine-learning-rocm` as described in [Step 7](setup-machine-learning.md). Did you install it before 25 December 2026? Then follow [Add the switch to an existing container](#add-the-switch-to-an-existing-container) instead.
+2. Set **ROCM_OLDER_CARD** to `true`
+3. Click **Apply**
+4. Open the log of the container and wait 5 to 10 minutes. During this time, Unraid shows the container as "unhealthy".
+5. Check that the log shows these lines:
 
-    ```bash
-    wget -O /tmp/build-rocm-support.sh https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/build-rocm-support.sh
+    ```
+    [rocm-extra] OK: The results of the graphics card and the CPU match
+    [rocm-extra] Using the libraries for gfx1010 in /cache/rocm-extra/...
     ```
 
-3. Start it. It finds your card by itself:
+The libraries are stored in the model cache, so later starts are fast.
 
-    ```bash
-    bash /tmp/build-rocm-support.sh /mnt/user/appdata/immich/rocm-extra
+> [!NOTE]
+> Leave **Use Tailscale** off for this container, otherwise the switch has no effect. Only `immich-server` uses this container, so it does not need Tailscale.
+
+## Add the switch to an existing container
+
+Unraid does not add new fields to installed containers, so add them once by hand:
+
+1. Edit `immich-machine-learning` and turn on **Advanced View** at the top right
+2. Paste this line into **Post Arguments**:
+
+    ```
+    bash -c 'S=/cache/rocm-extra/start.sh && test "$ROCM_OLDER_CARD" = true && (test -s $S || curl -fsSL --remove-on-error --create-dirs -o $S https://raw.githubusercontent.com/rorar/unraid-templates/main/scripts/start-rocm-older-amd.sh) && exec bash $S || exec python -m immich_ml'
     ```
 
-4. Continue only if the last lines contain `OK: ... works with this image and this graphics card`
-
-## Change the container
-
-1. Edit `immich-machine-learning`, or install the template `immich-machine-learning-rocm` as described in [Step 7](setup-machine-learning.md)
-2. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } three times and add these entries:
-
-    | Config Type | Name | Container Path or Key | Host Path or Value |
-    |---|---|---|---|
-    | Path (Access Mode: Read Only) | `ROCm Extra` | `/rocm-extra` | `/mnt/user/appdata/immich/rocm-extra` |
-    | Variable | `ROCBLAS_TENSILE_LIBPATH` | `ROCBLAS_TENSILE_LIBPATH` | `/rocm-extra/rocblas` |
-    | Variable | `LD_LIBRARY_PATH` | `LD_LIBRARY_PATH` | `/rocm-extra` |
-
-3. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**)
-4. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
-5. Click **Apply**
+3. Click ![Add another Path, Port, Variable, Label or Device](assets/images/Unraid%20-%20Template%20general%20-%20Add%20another%20Path%20Port%20Variable%20Label%20or%20Device.png){: .inline-button } and add a **Variable** with the name and key `ROCM_OLDER_CARD` and the value `true`
+4. Set **MACHINE_LEARNING_WORKER_TIMEOUT** to `900` (under **Show more settings**). If the field does not exist, add it as a variable too.
+5. Remove the variables `HSA_OVERRIDE_GFX_VERSION` and `HSA_USE_SVM`, if you added them earlier. On the RX 5600 XT, the often recommended value `10.3.0` made even simple calculations fail.
+6. Click **Apply** and continue with step 4 of the previous section
 
 ## The first photos take longer
 
@@ -65,10 +67,15 @@ Immich translates each model once for your card. This took 1 to 3 minutes per mo
 
 ## After an Immich update
 
-Check that the libraries still fit to the new image:
+You do not need to do anything. If the new image has a different ROCm version, the container builds the libraries again at the next start. This takes 5 to 10 minutes again.
 
-```bash
-bash /tmp/build-rocm-support.sh --test /mnt/user/appdata/immich/rocm-extra
-```
+## If it does not work
 
-If the test says that the ROCm version changed, build the libraries again in a new folder and change the host path in the container. Unraid deletes `/tmp` during a reboot, so download the script again if it is missing.
+Immich machine learning starts in every case, but without the libraries it fails on an older card. The log lines with `[rocm-extra]` show the reason:
+
+| Log line | What to do |
+|---|---|
+| `ERROR: The build failed` | Check the internet connection of the server, then restart the container |
+| `ERROR: The test failed` | Your card does not work with ROCm. Use the CPU template. |
+| `No AMD card found` | Check that `/dev/kfd` exists on the server and that the container has this device |
+| No line with `[rocm-extra]` | Check that **ROCM_OLDER_CARD** is `true` and that **Use Tailscale** is off |
