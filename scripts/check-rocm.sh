@@ -82,6 +82,17 @@ for variable in HSA_OVERRIDE_GFX_VERSION HSA_USE_SVM; do
       "Edit $name, remove $variable, and click Apply."
   fi
 done
+# From RDNA 2 on, this variable is a valid workaround: the card then uses the files of a similar chip
+used_chip=$chip
+override=$(variable HSA_OVERRIDE_GFX_VERSION)
+if [[ $version -ge 100300 && $override =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+  used_chip=$(printf 'gfx%d%x%x' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+  info "HSA_OVERRIDE_GFX_VERSION is set, so the card uses the files for $used_chip"
+  if [[ $(variable ROCM_OLDER_CARD) == true ]]; then
+    problem "ROCM_OLDER_CARD and HSA_OVERRIDE_GFX_VERSION are both set, but they do not work together" \
+      "Edit $name, set ROCM_OLDER_CARD to false, and click Apply."
+  fi
+fi
 timeout=$(variable MACHINE_LEARNING_WORKER_TIMEOUT)
 if [[ ! $timeout =~ ^[0-9]+$ || $timeout -lt 900 ]]; then
   problem "MACHINE_LEARNING_WORKER_TIMEOUT is ${timeout:-not set}. The first run of a model can take longer." \
@@ -97,8 +108,12 @@ fi
 # 4. Only the log since the last start counts
 log=$(docker logs --since "$(inspect '{{.State.StartedAt}}')" "$name" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
 
-if docker exec "$name" test -e "/opt/rocm/lib/rocblas/library/TensileLibrary_lazy_$chip.dat" 2>/dev/null; then
-  ok "The image supports $chip without extra libraries"
+if docker exec "$name" test -e "/opt/rocm/lib/rocblas/library/TensileLibrary_lazy_$used_chip.dat" 2>/dev/null; then
+  ok "The image supports $used_chip without extra libraries"
+elif [[ $version -gt 100300 && $version -lt 100400 && -z $override ]]; then
+  problem "The image has no files for $chip (for example RX 6600 or RX 6700)" \
+    "Edit $name, add the variable HSA_OVERRIDE_GFX_VERSION with the value 10.3.0, and click Apply." \
+    "Keep ROCM_OLDER_CARD at false. Details: https://rorar.github.io/immich-unraid-manual/choose-gpu-platform/"
 elif [[ $(variable ROCM_OLDER_CARD) != true ]]; then
   problem "The image does not support $chip, and ROCM_OLDER_CARD is not set to true" \
     "Edit $name, set ROCM_OLDER_CARD to true, and click Apply." \

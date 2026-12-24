@@ -14,7 +14,7 @@ http://<your-unraid-ip>/Docker/AddContainer
     - **Name:** `immich-machine-learning` (the template pre-fills a name with a suffix such as `-cpu` or `-rocm`. Remove the suffix, because the Immich server looks up the ML service by this name.)
     - **Network:** `immich_internal`
     - **Path: Model Cache:** `/mnt/user/appdata/immich/model-cache/` (default is fine as long as it points to a path with an SSD/NVMe for better performance)
-    - **ROCM_OLDER_CARD** (ROCm template only): `true` for AMD cards from before RDNA 2, for example Polaris, Vega and RX 5000. Keep `false` for newer cards.
+    - **ROCM_OLDER_CARD** (ROCm template only): `true` for AMD cards from before RDNA 2, for example Polaris, Vega and RX 5000. Keep `false` for newer cards. The RX 6600 and RX 6700 need [a different setting](choose-gpu-platform.md#amd-cards-that-need-an-extra-setting).
 4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container. With **ROCM_OLDER_CARD**, the first start takes 5 to 10 minutes. See [ROCm on Older AMD Cards](rocm-older-amd-cards.md).
 
 > [!NOTE]

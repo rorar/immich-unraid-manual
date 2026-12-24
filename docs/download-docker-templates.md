@@ -74,7 +74,7 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-openvino.xml
 ```
 
-#### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000), older cards with [extra libraries](rocm-older-amd-cards.md):
+#### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000), older cards with [ROCM_OLDER_CARD](rocm-older-amd-cards.md):
 ```bash
 wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-rocm.xml
 ```

@@ -5,7 +5,7 @@ Before downloading templates, determine which GPU acceleration you want to use. 
 ```mermaid
 graph TD
     A[What GPU do you have?] --> B{NVIDIA?}
-    A --> C{Intel iGPU?}
+    A --> C{Intel iGPU or Arc?}
     A --> D{AMD?}
     A --> E{No GPU / CPU only}
 
@@ -18,7 +18,8 @@ graph TD
     D --> D1[Server: immich-server-qsv-vaapi]
     D --> D2{RDNA 2 or newer?}
     D2 -->|Yes| D3[ML: immich-machine-learning-rocm]
-    D2 -->|No| D4[ML: immich-machine-learning]
+    D2 -->|No, faster| D4[ML: immich-machine-learning-rocm with ROCM_OLDER_CARD = true]
+    D2 -->|No, simple| D5[ML: immich-machine-learning]
 
     E --> E1[Server: immich-server]
     E --> E2[ML: immich-machine-learning]
@@ -27,12 +28,26 @@ graph TD
 | GPU | Server Template (Transcoding) | ML Template (Inference) |
 |-----|-------------------------------|------------------------|
 | **None / CPU only** | `immich-server` | `immich-machine-learning` |
-| **Intel iGPU** (N100, UHD, Iris) | `immich-server-qsv-vaapi` | `immich-machine-learning-openvino` |
+| **Intel** (iGPU such as N100, UHD or Iris, or Arc) | `immich-server-qsv-vaapi` | `immich-machine-learning-openvino` |
 | **AMD RDNA 2 or newer** (RX 6000, RX 7000, RX 9000) | `immich-server-qsv-vaapi` | `immich-machine-learning-rocm` |
-| **Older AMD** (Polaris, Vega, RX 5000) | `immich-server-qsv-vaapi` | `immich-machine-learning` (CPU), or `immich-machine-learning-rocm` with [extra libraries](rocm-older-amd-cards.md) |
+| **Older AMD** (Polaris, Vega, RX 5000) | `immich-server-qsv-vaapi` | `immich-machine-learning-rocm` with [`ROCM_OLDER_CARD`](rocm-older-amd-cards.md) set to `true`, or `immich-machine-learning` (CPU) |
 | **NVIDIA** (Pascal+) | `immich-server-nvenc` | `immich-machine-learning-cuda` |
 
-> [!NOTE]
-> **ROCm on older AMD cards:** The ROCm image of Immich v4.0.1 has no support for them, and models fail to load or crash. Start with the CPU template, because it works with every card. For more speed, you can add the missing libraries later: [ROCm on Older AMD Cards](rocm-older-amd-cards.md). We tested this with an RX 5600 XT.
->
-> **RX 6600 and RX 6700:** The image only has files for the larger RDNA 2 cards (`gfx1030`). Immich describes a workaround: add the variable `HSA_OVERRIDE_GFX_VERSION` with the value `10.3.0` to the machine learning container. We did not test it. Do not use this variable for cards before RDNA 2.
+You can change the machine learning template later. Your photos and the results so far stay as they are.
+
+## Before you choose a graphics card template
+
+- **AMD (ROCm):** The image needs about 25 GB, and Immich recommends 35 GB of free space. The Docker image of Unraid has only 20 GB by default. See [Hardware and Prerequisites](hardware-and-prerequisites.md).
+- **NVIDIA (CUDA):** Immich needs driver version 545 or newer.
+- **Intel (OpenVINO):** Immich names Iris Xe and Arc as examples. It warns that integrated graphics cause problems more often, above all on older processors or with little RAM. If machine learning fails, use the CPU template.
+
+## AMD cards that need an extra setting
+
+| Card | Setting in the ROCm template | Tested by us |
+|---|---|---|
+| RX 5000, Vega, Polaris | **ROCM_OLDER_CARD** = `true`. The container then builds the missing libraries at the first start. See [ROCm on Older AMD Cards](rocm-older-amd-cards.md). | Only RX 5600 XT |
+| RX 6600, RX 6700 | Add the variable `HSA_OVERRIDE_GFX_VERSION` with the value `10.3.0`, and keep **ROCM_OLDER_CARD** at `false` | No |
+
+The ROCm image of Immich v4.0.1 has no files for these cards. Without the setting, the models fail to load or crash.
+
+Do not mix up the two settings. On the RX 5600 XT, `HSA_OVERRIDE_GFX_VERSION` made even simple calculations fail.
