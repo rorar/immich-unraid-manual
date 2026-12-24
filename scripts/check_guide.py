@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Check that the guide still matches the Unraid templates and current releases.
+
+Usage: python scripts/check_guide.py [--site site] [--templates-ref main]
+
+The checks cover problems that broke the guide in the past: renamed containers,
+dead links to templates and icons, a database path that the database rejects,
+and new major versions of Immich or PhotoMigrator.
+"""
+
+import argparse
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+RAW = "https://raw.githubusercontent.com"
+TEMPLATES = f"{RAW}/rorar/unraid-templates"
+# Template variables that contain the name of another container
+HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
+# Immich looks up this name by default, without a template variable
+DEFAULT_HOSTS = {"immich-machine-learning"}
+
+errors: list[str] = []
+
+
+def fetch(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "guide-check"})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def latest_release(repo: str) -> str:
+    return json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/latest"))["tag_name"]
+
+
+def major(version: str) -> int:
+    return int(re.search(r"\d+", version)[0])
+
+
+def load_linked_files(docs: str, ref: str) -> dict[str, ET.Element]:
+    """Open every raw GitHub link in the guide and return the templates."""
+    templates = {}
+    for url in sorted(set(re.findall(rf"{re.escape(RAW)}/[^\s)`>\"]+", docs))):
+        try:
+            content = fetch(url.replace(f"{TEMPLATES}/main/", f"{TEMPLATES}/{ref}/"))
+        except urllib.error.HTTPError as error:
+            errors.append(f"Dead link (HTTP {error.code}): {url}")
+            continue
+        if url.startswith(TEMPLATES) and url.endswith(".xml"):
+            templates[url.rsplit("/", 1)[1]] = ET.fromstring(content)
+    return templates
+
+
+def check_container_names(docs: str, templates: dict[str, ET.Element]) -> None:
+    """Every host name in a template must be a name that the reader really uses."""
+    documented = set(re.findall(r"\*\*Name:\*\* `([^`]+)`", docs))
+    names = documented | {template.findtext("Name") for template in templates.values()}
+    needed = {host: "the Immich server" for host in DEFAULT_HOSTS}
+    for file, template in templates.items():
+        for config in template.findall("Config"):
+            if config.get("Target") in HOST_VARIABLES:
+                value = config.text or config.get("Default") or ""
+                host = urllib.parse.urlsplit(value).hostname if "://" in value else value
+                needed[host] = f"{file} ({config.get('Target')})"
+    for host, user in sorted(needed.items()):
+        if host not in names:
+            errors.append(
+                f"Container name '{host}' is needed by {user}, but no template creates it "
+                "and no page tells the reader to set it"
+            )
+
+
+def check_database(templates: dict[str, ET.Element], immich: str) -> None:
+    compose = fetch(f"{RAW}/immich-app/immich/{immich}/docker/docker-compose.yml").decode()
+    expected = re.search(r"image: (ghcr\.io/immich-app/postgres:[^\s@]+)", compose)[1]
+    template = templates.get("immich-postgres-official.xml")
+    if template is None:
+        return
+    image = template.findtext("Repository")
+    if image != expected:
+        errors.append(f"Database image is {image}, but Immich {immich} uses {expected}")
+    for config in template.findall("Config"):
+        path = config.text or config.get("Default") or ""
+        if config.get("Target") == "/var/lib/postgresql" and path.startswith("/mnt/user/"):
+            errors.append(f"Database path {path} is on a user share, where the database does not start")
+
+
+def check_version(name: str, pattern: str, docs: str, latest: str) -> None:
+    match = re.search(pattern, docs)
+    if not match:
+        errors.append(f"The guide does not name a tested {name} version")
+    elif major(match[1]) != major(latest):
+        errors.append(f"The guide was tested with {name} {match[1]}, but {latest} is available")
+    else:
+        print(f"{name}: tested with {match[1]}, latest is {latest}")
+
+
+def check_site(site: Path) -> None:
+    """Check links to headings and images in the built pages."""
+    pages = {path.parent.resolve(): path.read_text(encoding="utf-8") for path in site.rglob("index.html")}
+    ids = {folder: set(re.findall(r'\sid="([^"]+)"', text)) for folder, text in pages.items()}
+    for folder, text in pages.items():
+        page = folder.relative_to(site.resolve())
+        for link in map(html.unescape, re.findall(r'<a [^>]*?href="([^"]+)"', text)):
+            target, _, anchor = link.partition("#")
+            if not anchor or urllib.parse.urlsplit(link).scheme:
+                continue
+            linked = (folder / target).resolve() if target else folder
+            if linked in ids and urllib.parse.unquote(anchor) not in ids[linked]:
+                errors.append(f"Page '{page}' links to a missing heading: {link}")
+        for source in map(html.unescape, re.findall(r'<img [^>]*?src="([^"]+)"', text)):
+            if not urllib.parse.urlsplit(source).scheme and not (folder / urllib.parse.unquote(source)).exists():
+                errors.append(f"Page '{page}' shows a missing image: {source}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--docs", type=Path, default=Path("docs"))
+    parser.add_argument("--site", type=Path, help="folder with the built site")
+    parser.add_argument("--templates-ref", default="main", help="branch or commit of rorar/unraid-templates")
+    args = parser.parse_args()
+
+    docs = "\n".join(path.read_text(encoding="utf-8") for path in sorted(args.docs.glob("*.md")))
+    immich = latest_release("immich-app/immich")
+    templates = load_linked_files(docs, args.templates_ref)
+    check_container_names(docs, templates)
+    check_database(templates, immich)
+    check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
+    check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))
+    if args.site:
+        check_site(args.site)
+
+    for error in errors:
+        print(f"::error::{error}" if os.environ.get("GITHUB_ACTIONS") else f"ERROR: {error}")
+    print(f"{len(templates)} templates checked, {len(errors)} problems found")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
