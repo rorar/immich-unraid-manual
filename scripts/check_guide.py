@@ -94,6 +94,13 @@ def check_container_names(docs: str, templates: dict[str, ET.Element]) -> None:
             )
 
 
+def check_field_names(docs: str, templates: dict[str, ET.Element]) -> None:
+    """Bold names such as **DB_PORT** are fields that readers look for in the Unraid form."""
+    fields = {c.get(key) for t in templates.values() for c in t.findall("Config") for key in ("Name", "Target")}
+    for name in sorted(set(re.findall(r"\*\*([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+):?\*\*", docs)) - fields):
+        errors.append(f"The guide names the field {name}, but no template has it")
+
+
 def check_database(templates: dict[str, ET.Element], immich: str) -> None:
     compose = fetch(f"{RAW}/immich-app/immich/{immich}/docker/docker-compose.yml").decode()
     expected = re.search(r"image: (ghcr\.io/immich-app/postgres:[^\s@]+)", compose)[1]
@@ -148,6 +155,7 @@ def main() -> int:
     immich = latest_release("immich-app/immich")
     templates = load_linked_files(docs, args.templates_ref)
     check_container_names(docs, templates)
+    check_field_names(docs, templates)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
     check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))
