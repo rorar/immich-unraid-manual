@@ -87,6 +87,7 @@ This version of the guide was tested with Immich v4.0.1, PhotoMigrator 5.0.0 and
 | | Topic | Description |
 |---|---|---|
 | | [Upgrade to Immich v4](upgrade-to-immich-v4.md) | For existing installations: backup, upgrade, PostgreSQL 19, rollback |
+| | [ROCm on Older AMD Cards](rocm-older-amd-cards.md) | Machine learning on cards such as the RX 5600 XT |
 | | [Immich Power Tools](immich-power-tools.md) | Advanced library management (bulk ops, analytics) |
 | | [Cleanup After Migration](cleanup-after-migration.md) | Remove temporary files, API keys, Firefox container |
 | | [FAQ](faq.md) | Common questions answered |

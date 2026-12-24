@@ -57,6 +57,7 @@ nav:
     - "Phase 3: Import with PhotoMigrator": google-takeout-import-with-photomigrator.md
   - Extras:
     - Upgrade to Immich v4: upgrade-to-immich-v4.md
+    - ROCm on Older AMD Cards: rocm-older-amd-cards.md
     - Immich Power Tools: immich-power-tools.md
     - Cleanup After Migration: cleanup-after-migration.md
   - FAQ: faq.md

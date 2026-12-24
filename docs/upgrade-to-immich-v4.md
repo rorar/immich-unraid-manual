@@ -100,7 +100,7 @@ Keep the port only if you connect to the database from another device.
 ### Hardware acceleration
 
 - **Video:** Older versions of this guide recommended VP9. NVIDIA and AMD cards cannot encode VP9, so your CPU does this work. Choose a codec from the [codec table](immich-setup-verify-and-configure.md#2-choose-your-video-codec).
-- **Machine learning on older AMD cards** (Polaris, Vega, RX 5000): the ROCm image does not support them. Edit `immich-machine-learning`, and change **Repository** to `ghcr.io/immich-app/immich-machine-learning:release`. This version uses the CPU.
+- **Machine learning on older AMD cards** (Polaris, Vega, RX 5000): the ROCm image does not support them without help. You have two options: add the missing libraries with [ROCm on Older AMD Cards](rocm-older-amd-cards.md), or use the CPU. For the CPU, edit `immich-machine-learning` and change **Repository** to `ghcr.io/immich-app/immich-machine-learning:release`.
 
 ## 5. Optional: upgrade to PostgreSQL 19
 
