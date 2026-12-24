@@ -2,7 +2,7 @@
 
 ## Cleanup Files
 
-After you have successfully downloaded and extracted your photos from Google Takeout, you can delete any temporary files in `/mnt/user/immich/Takeout/` that were created during the download process.
+After you have verified that all photos and albums are in Immich, you can delete the temporary files in `/mnt/user/immich/Takeout/`. This folder holds the downloaded archives, the extracted files and the output of PhotoMigrator.
 
 ## Cleanup Firefox Container
 
