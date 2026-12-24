@@ -2,6 +2,26 @@
 
 All Immich containers need to communicate with each other by container name. We create a dedicated Docker network for this.
 
+## Preserve custom networks
+
+By default, Unraid removes networks that were created outside of its web interface. Change this setting first, so that `immich_internal` is kept.
+
+> [!WARNING]
+> This step stops all Docker containers for a moment. If Firefox is still downloading your Google Takeout export, wait until the downloads are finished.
+
+Quicklink to the Docker settings (paste into your browser while logged into Unraid):
+
+```
+http://<your-unraid-ip>/Settings/DockerSettings
+```
+
+1. Go to **Settings** → **Docker** and turn on **Advanced View** (top right corner)
+2. Set **Enable Docker** to `No` and click **Apply**. The network setting can only be changed while Docker is stopped.
+3. Set **Preserve user defined networks** to `Yes`
+4. Set **Enable Docker** to `Yes` and click **Apply**
+
+## Create the network
+
 Quicklink to the Unraid terminal (paste into your browser while logged into Unraid):
 
 ```
@@ -15,5 +35,8 @@ http://<your-unraid-ip>/Terminal
 docker network create immich_internal
 ```
 4. When setting up each container below, select `immich_internal` as the network in the template settings.
+
+> [!NOTE]
+> If you delete the Docker image or the Docker folder later, the network is deleted too. Run the command from step 3 again before you reinstall the containers.
 
 **Why a custom network?** Containers on the default `bridge` network communicate via host port mappings (NAT overhead). On a custom network, containers resolve each other by name directly — faster and more secure since database/cache ports don't need to be exposed to the host.

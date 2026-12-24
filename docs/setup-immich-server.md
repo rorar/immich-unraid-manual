@@ -19,4 +19,7 @@ http://<your-unraid-ip>/Docker/AddContainer
     - All HDD/SSD storage paths should already point to the correct shares (`/mnt/user/immich/` and `/mnt/user/immich-gen/`)
 4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
 
+> [!NOTE]
+> Does the container fail with `error while creating mount source path '/etc/localtime'`? See the [FAQ](faq.md#q-why-does-a-container-fail-with-an-etclocaltime-error).
+
 Access Immich at `http://<your-unraid-ip>:2283` and create your admin account.
