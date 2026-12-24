@@ -30,8 +30,9 @@ http://<your-unraid-ip>/Docker/AddContainer
     - **IMMICH_API_KEY:** Paste your Immich API key (with ALL permissions)
     - **DB_HOST:** `immich-vectorchord-db` (pre-configured, must match your DB container name)
     - **DB_PASSWORD:** The same password you set for PostgreSQL in [Step 5](setup-postgresql.md)
+    - **Port: Web UI:** `3000`. If another container already uses this port, choose a free one, for example `3005`. The Firefox container from the Takeout download uses `3000` by default.
 4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
-5. Access Power Tools at `http://<your-unraid-ip>:3000`
+5. Access Power Tools at `http://<your-unraid-ip>:3000` (or the port that you chose)
 
 **Optional:** For natural language search, configure AI provider settings under Advanced (supports OpenAI, Ollama, and other OpenAI-compatible APIs).
 

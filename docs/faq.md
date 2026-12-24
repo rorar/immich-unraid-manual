@@ -5,7 +5,12 @@
 Also: This guide provides a more tailored approach to setting up Immich on Unraid.
 
 ## Q: Can I use this guide to upgrade an existing Immich setup on Unraid?
-**A:** This guide is intended for new setups of Immich on Unraid. Upgrading an existing setup requires significant changes and data migration. If you have an existing Immich setup, I recommend backing up your data, setting up a new instance of Immich following this guide, and then migrating your data from the old instance to the new one. Consult the Immich documentation and community for best practices on how to do this migration to ensure that you don't lose any data in the process.
+**A:** It depends on how you installed Immich.
+
+- **With an older version of this guide:** Yes. Follow [Upgrade to Immich v4](upgrade-to-immich-v4.md).
+- **In a different way**, for example with Docker Compose or the imagegenius image: this guide does not cover the upgrade.
+
+For other installations, upgrading an existing setup requires significant changes and data migration. If you have an existing Immich setup, I recommend backing up your data, setting up a new instance of Immich following this guide, and then migrating your data from the old instance to the new one. Consult the Immich documentation and community for best practices on how to do this migration to ensure that you don't lose any data in the process.
 
 ## Q: What if I have a different GPU or want to use a different transcoding method?
 **A:** The templates provided in this guide cover the most common GPU options (NVIDIA NVENC, Intel QSV, AMD VAAPI) as well as a CPU-only option. If you have a different GPU or want to use a different transcoding method, you can still use the CPU-only template for the server, but keep in mind that transcoding performance will be slower. Alternatively, you can try modifying one of the existing templates to work with your specific GPU or transcoding method, but this may require advanced knowledge of Docker and the specific requirements of your GPU.
@@ -27,6 +32,8 @@ The `immich` share on the array is used for storing the downloaded Google Takeou
 **A:** No.
 On a custom Docker network, containers communicate directly by container name and internal port. The database (5432), Valkey (6379), and machine learning (3003) containers do not need exposed ports - they are only accessed by the Immich server internally. Not exposing these ports is actually more secure since it prevents external access to your database and cache.
 Only the Immich server needs a port mapping (2283) so you can access the web UI from your browser.
+
+**Did you install the database before 25 December 2026?** The older template had a port field, and Unraid opened port 5432 for your whole home network. Immich does not need it. To close the port, edit the database container, click **Remove** next to **Port: PostgreSQL**, and click **Apply**. Keep the port only if you connect to the database from another device.
 
 ## Q: Why does a container fail with an `/etc/localtime` error?
 **A:** On some Unraid 7.3.x systems, a container does not start and shows this error:
@@ -58,3 +65,19 @@ Your settings are still in the `my-*.xml` file, unless you clicked **Apply** in 
 
 3. Go to the **Docker** tab and click **Check for Updates**, so that Unraid looks up the templates again
 4. Edit the container and check that your settings are there **before** you click **Apply**
+
+## Q: Why does the database not start and show `PGDATA is on 'fuseblk'`?
+**A:** The database folder is on an Unraid user share (`/mnt/user/...`). Newer database images, such as PostgreSQL 19, refuse this file system. The older image `18-vectorchord0.5.3-pgvector0.8.1` still accepts it. Edit the database container and change **Path: DB Data** from `/mnt/user/appdata/immich-vectorchord-db/` to `/mnt/cache/appdata/immich-vectorchord-db/`. If your pool has a different name, replace `cache` with that name. Both paths lead to the same files, as long as your `appdata` share is stored on that pool.
+
+## Q: Why is `immich-server` always "unhealthy"?
+**A:** Older templates check the server with `wget`, but the Immich v4 image does not contain this program. Immich itself works. To fix the status, edit the container, turn on **Advanced View** and replace this part in **Extra Parameters**:
+
+```
+--health-cmd="wget --no-verbose --tries=1 --spider http://localhost:2283/api/server/ping || exit 1"
+```
+
+with this:
+
+```
+--health-cmd="immich-healthcheck"
+```

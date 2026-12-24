@@ -10,6 +10,11 @@ Quicklink to search for Firefox in Community Applications (paste into your brows
 http://<your-unraid-ip>/Apps?search=firefox+linuxserver
 ```
 
+> [!IMPORTANT]
+> In step 6, use the host path with the `google-takeout` subfolder. PhotoMigrator refuses files that are directly in the `Takeout` folder.
+>
+> Did you already download your files to `/mnt/user/immich/Takeout`? Create the `google-takeout` subfolder and move the files there. You don't need to download them again.
+
 1. Go to the "Apps" tab in your Unraid web interface
 2. Search for "Firefox" in the Community Applications.
 3. Choose the Firefox container by LinuxServer.io and click "Install".
@@ -20,18 +25,13 @@ http://<your-unraid-ip>/Apps?search=firefox+linuxserver
     2. Container Path: `/config/Downloads`
     3. Host Path: `/mnt/user/immich/Takeout/google-takeout`
     4. Access Mode: `Read/Write`
-    5. → Hit ![Save](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Save.png){: .inline-button } to add the path mapping
+    5. → Hit ![Add](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Add.png){: .inline-button } to add the path mapping
 7. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the installation of the Firefox container with the new path mapping.
 
-![Firefox Template - Edit Configuration](assets/images/Unraid%20-%20Template%20Firefox%20-%20Edit%20Config%20-%20Add%20Path.png)
+    ![Add Configuration dialog with the path mapping for Firefox](assets/images/Unraid%20-%20Template%20Firefox%20-%20Add%20Configuration%20-%20Path.png)
 
-> [!IMPORTANT]
-> The screenshot shows an older host path. Use `/mnt/user/immich/Takeout/google-takeout`, including the `google-takeout` subfolder. PhotoMigrator refuses files that are directly in the `Takeout` folder.
->
-> Did you already download your files to `/mnt/user/immich/Takeout`? Create the `google-takeout` subfolder and move the files there. You don't need to download them again.
-
-8.  Open the Firefox container's web UI
-9.  You may be prompted with an SSL warning since the container is using a self-signed certificate. You can safely bypass this warning by clicking on "Advanced" and then "Accept the Risk and Continue" to proceed to the Firefox web UI.
+8. Open the Firefox container's web UI
+9. You may be prompted with an SSL warning since the container is using a self-signed certificate. You can safely bypass this warning by clicking on "Advanced" and then "Accept the Risk and Continue" to proceed to the Firefox web UI.
 10. Go to [https://mail.google.com/](https://mail.google.com/)
 11. Sign in to the Google account associated with your Google Takeout export.
 12. When prompted for giving Google/Alphabet your data, click "Deny All" (or similar)

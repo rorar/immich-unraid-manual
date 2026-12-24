@@ -20,6 +20,10 @@ http://<your-unraid-ip>/Settings/DockerSettings
 3. Set **Preserve user defined networks** to `Yes`
 4. Set **Enable Docker** to `Yes` and click **Apply**
 
+Afterwards, the page shows `Yes` next to **Preserve user defined networks**:
+
+![Docker settings in Unraid with preserved networks](assets/images/Unraid%20-%20Docker%20Settings%20-%20Preserve%20Networks.png)
+
 ## Create the network
 
 Quicklink to the Unraid terminal (paste into your browser while logged into Unraid):

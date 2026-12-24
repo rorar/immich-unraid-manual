@@ -49,4 +49,6 @@ Click on ![Add Share](assets/images/Unraid%20-%20Tab%20Shares%20-%20Button%20Add
 - **Mover action:** `Array -> Cache`
   (keeps the generated files on the cache. If files spilled over to the array, the mover brings them back. `Cache -> Array` would move your thumbnails to the slower HDDs.)
 
+![Storage settings of the immich-gen share](assets/images/Unraid%20-%20Share%20immich-gen%20-%20Mover%20Action.png)
+
 → Hit ![Add Share](assets/images/Unraid%20-%20Tab%20Shares%20-%20Button%20Add%20Share.png){: .inline-button } to create the share.

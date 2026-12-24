@@ -28,6 +28,9 @@ http://<your-unraid-ip>/Apps?search=folderview3
     2. `immich-valkey` (Valkey)
     3. `immich-machine-learning` (ML)
     4. `immich-server` (Server — depends on all above)
+
+    ![Container order in FolderView3](assets/images/Unraid%20-%20FolderView%203%20-%20Container%20Order.png)
+
 10. Click ![Submit](assets/images/Unraid%20-%20FolderView%203%20-%20Button%20Submit.png){: .inline-button } to save the folder configuration
 11. Back in **Docker** tab, click on the Immich folder and if the Containers weren't running before, click ![Start](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Start.png){: .inline-button }
 12. Optionally set Autostart to "ON" for the folder.

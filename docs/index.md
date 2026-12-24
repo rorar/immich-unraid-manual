@@ -1,8 +1,8 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Immich](https://img.shields.io/badge/Immich-v2.7.5-4250e4)](https://immich.app)
-[![Unraid](https://img.shields.io/badge/Unraid-6.12+-e22d2d)](https://unraid.net)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791)](https://www.postgresql.org)
-[![VectorChord](https://img.shields.io/badge/VectorChord-0.5.3%20%7C%201.1.1-E6DB3D)](https://github.com/tensorchord/VectorChord)
+[![Immich](https://img.shields.io/badge/tested%20with%20Immich-v4.0.1-4250e4)](https://immich.app)
+[![Unraid](https://img.shields.io/badge/Unraid-7+-e22d2d)](https://unraid.net)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://www.postgresql.org)
+[![VectorChord](https://img.shields.io/badge/VectorChord-1.5.0-E6DB3D)](https://github.com/tensorchord/VectorChord)
 [![Valkey](https://img.shields.io/badge/Valkey-9.1-d63f84)](https://valkey.io)
 
 # Unraid Immich "Performance" Setup + Google Takeout Guide
@@ -32,6 +32,8 @@ Just a friendly recommendation to test Immich without setting it up yourself fir
 This guide is intended for NEW setups of Immich on Unraid.
 
 ### Out of Scope:
+Did you install Immich with an older version of this guide? Follow [Upgrade to Immich v4](upgrade-to-immich-v4.md). The rest of this section is about other installations.
+
 Upgrading existing Immich setups as it *requires significant changes* to the existing setup and *data migration*.
 If you have an existing Immich setup on Unraid and want to optimize it for better performance, I would recommend **backing up your data**, setting up a new instance of Immich following this guide and then migrating your data from the old instance to the new one.
 
@@ -47,6 +49,8 @@ This guide covers an optimal Unraid-native setup of Immich (no Docker Compose) w
 ---
 
 ## Guide Overview
+
+This version of the guide was tested with Immich v4.0.1, PhotoMigrator 5.0.0 and Unraid 7.3.2. Do you already have an installation from an older version of this guide? See [Upgrade to Immich v4](upgrade-to-immich-v4.md).
 
 ### Getting Started
 
@@ -82,6 +86,8 @@ This guide covers an optimal Unraid-native setup of Immich (no Docker Compose) w
 
 | | Topic | Description |
 |---|---|---|
+| | [Upgrade to Immich v4](upgrade-to-immich-v4.md) | For existing installations: backup, upgrade, PostgreSQL 19, rollback |
+| | [ROCm on Older AMD Cards](rocm-older-amd-cards.md) | Machine learning on cards such as the RX 5600 XT |
 | | [Immich Power Tools](immich-power-tools.md) | Advanced library management (bulk ops, analytics) |
 | | [Cleanup After Migration](cleanup-after-migration.md) | Remove temporary files, API keys, Firefox container |
 | | [FAQ](faq.md) | Common questions answered |
