@@ -247,6 +247,96 @@ def test_desktop(browser: Browser, url: str) -> None:
     t.finish(name)
 
 
+def test_limits(browser: Browser, url: str) -> None:
+    """Cases that a review found: each one once trapped the reader or lost the place."""
+    name = f"{browser.browser_type.name} limits"
+    if browser.browser_type.name == "chromium":
+        t = Tester(browser, url, touch=True, script=NO_FULLSCREEN)
+        t.cdp.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2.5})
+        t.settle()
+        t.pinch((200, 300), 90, 40)
+        check(f"{name}: the page can be zoomed out over the diagram", t.state()["page"] < 2 and abs(t.state()["scale"] - 1) < 0.01, round(t.state()["page"], 2))
+        t.cdp.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2.5})
+        t.page.evaluate("document.querySelector('.diagram-open').click()")
+        t.settle()
+        for _ in range(3):
+            t.pinch((200, 300), 120, 20)
+        check(f"{name}: the page can be zoomed out in the large view", t.state()["page"] < 1.05, round(t.state()["page"], 2))
+        t.page.evaluate("document.querySelector('.diagram-close').click()")
+        t.settle()
+
+        t.page.locator(".diagram-open").tap()
+        t.settle()
+        scroll = t.state()["scroll"]
+        bar = t.page.locator(".diagram-hint").bounding_box()
+        t.fingers([(195, bar["y"] + 5)], [(195, bar["y"] - 300)])
+        check(f"{name}: a finger on the buttons does not scroll the page behind", t.state()["scroll"] == scroll, t.state()["scroll"] - scroll)
+
+        # The browser cannot be told to lift one of two fingers, so send these events to the page itself
+        x, y = t.at(0.5, 0.5)
+        send = """([kind, points, changed]) => { const stage = document.querySelector('.diagram-stage');
+          const all = list => list.map(([id, x, y]) => new Touch({identifier: id, target: stage, clientX: x, clientY: y}));
+          stage.dispatchEvent(new TouchEvent(kind, {touches: all(points), changedTouches: all(changed), bubbles: true, cancelable: true})); }"""
+        left, right = [0, x - 40, y], [1, x + 40, y]
+        t.page.evaluate(send, ["touchstart", [left, right], [left, right]])
+        left, right = [0, x - 100, y], [1, x + 100, y]
+        t.page.evaluate(send, ["touchmove", [left, right], [left, right]])
+        before = t.state()
+        t.page.evaluate(send, ["touchend", [right], [left]])
+        right = [1, x + 130, y + 20]
+        t.page.evaluate(send, ["touchmove", [right], [right]])
+        after = t.state()
+        t.page.evaluate(send, ["touchend", [], [right]])
+        gone = (round(after["left"] - before["left"]), round(after["top"] - before["top"]))
+        check(f"{name}: after one of two fingers is lifted, the other one moves", gone == (30, 20), gone)
+
+        def middle() -> tuple[float, float]:
+            state = t.state()
+            box = state["stage"]
+            return ((box["left"] + box["width"] / 2 - state["left"]) / state["width"], (box["top"] + box["height"] / 2 - state["top"]) / state["height"])
+
+        before_turn = middle()
+        t.page.set_viewport_size({"width": 844, "height": 390})
+        t.settle()
+        turned = middle()
+        check(f"{name}: turning the phone keeps the place", max(abs(a - b) for a, b in zip(before_turn, turned)) < 0.01, tuple(round(v, 2) for v in turned))
+        t.finish(f"{name} touch")
+
+    t = Tester(browser, url, touch=False, script=NO_FULLSCREEN)
+    scroll = t.state()["scroll"]
+    t.click("open")
+    for key in ("ArrowDown", "PageDown", "End"):
+        t.page.keyboard.press(key)
+    t.page.locator(".diagram-hint").hover()
+    t.page.mouse.wheel(0, 300)
+    t.settle()
+    check(f"{name}: keys and wheel do not scroll the page behind", t.state()["scroll"] == scroll, t.state()["scroll"] - scroll)
+    t.finish(f"{name} page behind")
+
+    t = Tester(browser, url, touch=False)
+    t.click("open")
+    t.page.evaluate("""() => { const old = document.querySelector('.diagram-stage').firstElementChild, el = document.createElement('div');
+      el.className = 'mermaid'; el.innerHTML = '<div style="height: 200px"></div>'; old.replaceWith(el); }""")
+    t.settle()
+    state = t.state()
+    check(f"{name}: a diagram that is drawn late fits", abs(state["width"] - state["stage"]["width"]) < 2 or abs(state["height"] - state["stage"]["height"]) < 2, round(state["width"]))
+    if state["fullscreen"]:
+        t.page.evaluate("(document.exitFullscreen || document.webkitExitFullscreen).call(document)")
+        t.settle()
+        check(f"{name}: the end of the fullscreen mode closes the large view", not t.state()["open"])
+    else:
+        t.click("close")
+    t.page.evaluate("document.querySelector('.diagram-open').click(); document.querySelector('.diagram-close').click()")
+    t.page.wait_for_timeout(1000)
+    check(f"{name}: closing at once also ends the fullscreen mode", not t.state()["open"] and not t.state()["fullscreen"])
+    t.finish(f"{name} desktop")
+
+    t = Tester(browser, url, touch=False, script="delete HTMLDialogElement.prototype.showModal; delete window.ResizeObserver;")
+    t.click("in")
+    check(f"{name}: old browsers can zoom, and get no button that does not work", not t.page.locator(".diagram-open").is_visible() and abs(t.state()["scale"] - 1.5) < 0.01)
+    t.finish(f"{name} old browser")
+
+
 def serve(site: Path) -> str:
     prefix = "/immich-unraid-manual"
 
@@ -279,6 +369,7 @@ def main() -> int:
                 test_touch(browser, url)
                 test_touch_large(browser, url)
             test_desktop(browser, url)
+            test_limits(browser, url)
             browser.close()
     print(f"{failures} problems found")
     return 1 if failures else 0

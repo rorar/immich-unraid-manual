@@ -230,15 +230,21 @@
   flex: 1;
   min-height: 0;
   box-shadow: none;
-  touch-action: none;
 }
 
 .diagram-dialog .diagram-bar {
   margin: 0;
   padding: 0.5rem;
   border-top: 1px solid var(--md-default-fg-color--lightest);
+  touch-action: pinch-zoom;
 }
 
+/* The page must not scroll behind the large view */
+html:has(.diagram-dialog[open]) {
+  overflow: hidden;
+}
+
+.diagram-button[hidden],
 .diagram-close,
 .diagram-dialog .diagram-open {
   display: none;

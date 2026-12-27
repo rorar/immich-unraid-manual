@@ -33,7 +33,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_guide.py --site site
 
-      - name: Test the diagram in the browsers of Chrome and iPhones
+      - name: Test the diagram in Chromium and WebKit
         run: |
           pip install --quiet -r requirements-test.txt
           playwright install --with-deps chromium webkit > /dev/null

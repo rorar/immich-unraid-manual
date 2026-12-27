@@ -39,6 +39,8 @@
 
     var dialog = null;
     var spacer = null;
+    var center = { x: 0.5, y: 0.5 }; // part of the diagram in the middle of the stage, from 0 to 1
+    var layoutWidth = "";
     var fit = 1; // scale at which the whole diagram is visible
     var scale = 1;
     var x = 0;
@@ -72,6 +74,7 @@
         x = (stage.clientWidth - width * scale) / 2;
         y = (stage.clientHeight - height * scale) / 2;
       }
+      center = { x: (stage.clientWidth / 2 - x) / (width * scale), y: (stage.clientHeight / 2 - y) / (height * scale) };
       viewer.classList.toggle("diagram--smooth", !!smooth);
       viewer.classList.toggle("diagram--zoomed", zoomed());
       var plain = !dialog && !zoomed();
@@ -103,13 +106,19 @@
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     }
 
-    /** A new size of the window or the diagram: fit again, and keep the zoom of the reader. */
+    /** A new size of the window or the diagram: fit again, and keep the zoom and the place of the reader. */
     function resize() {
       var el = content();
       if (!el || !el.offsetWidth || !el.offsetHeight) return;
       var zoom = scale / fit;
+      var middle = center;
+      if (dialog) el.style.width = layoutWidth; // keeps the layout of the diagram
       fit = dialog ? Math.min(stage.clientWidth / el.offsetWidth, stage.clientHeight / el.offsetHeight) : 1;
-      show(zoom * fit, x, y);
+      show(
+        zoom * fit,
+        stage.clientWidth / 2 - middle.x * el.offsetWidth * zoom * fit,
+        stage.clientHeight / 2 - middle.y * el.offsetHeight * zoom * fit
+      );
     }
 
     // ---- Touch ----
@@ -132,8 +141,9 @@
 
     /** Leave a gesture to the browser: it scrolls the page, or zooms out if the page itself is zoomed. */
     function belongsToPage(dx, dy) {
-      if (dialog) return false;
-      if (gesture.fingers === 2) return !!window.visualViewport && window.visualViewport.scale > 1.01;
+      var pageZoomed = !!window.visualViewport && window.visualViewport.scale > 1.01;
+      if (gesture.fingers === 2) return pageZoomed; // otherwise the reader cannot zoom the page out again
+      if (dialog) return pageZoomed && !zoomed();
       if (!zoomed()) return true;
       var el = content();
       // At the border of the diagram, a finger scrolls the page
@@ -159,7 +169,11 @@
       var dx = center.x - gesture.center.x;
       var dy = center.y - gesture.center.y;
       if (!gesture.moved) {
-        if (gesture.fingers === 1 && Math.hypot(dx, dy) < 4) return;
+        if (gesture.fingers === 1 && Math.hypot(dx, dy) < 4) {
+          // Too short to be a movement. But Safari starts to scroll the page if this event passes.
+          if (event.cancelable && (dx || dy) && !belongsToPage(dx, dy)) event.preventDefault();
+          return;
+        }
         if (!event.cancelable || belongsToPage(dx, dy)) {
           gesture = null;
           return;
@@ -264,7 +278,7 @@
       spacer = document.createElement("div");
       spacer.style.height = box.height + "px"; // the page must not jump
       viewer.replaceWith(spacer);
-      content().style.width = box.width + "px"; // keeps the layout of the diagram
+      layoutWidth = box.width + "px";
       dialog = document.createElement("dialog");
       dialog.className = "diagram-dialog";
       dialog.setAttribute("aria-label", "Diagram");
@@ -285,7 +299,7 @@
     }
 
     function closed() {
-      if (fullscreenElement() === viewer) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      if (fullscreenElement() === viewer) leaveFullscreen();
       content().style.width = "";
       spacer.replaceWith(viewer);
       dialog.remove();
@@ -293,6 +307,10 @@
       fit = 1;
       reset();
       openButton.focus({ preventScroll: true });
+    }
+
+    function leaveFullscreen() {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     }
 
     function fullscreenElement() {
@@ -305,6 +323,7 @@
       var isFullscreen = !!dialog && fullscreenElement() === viewer;
       if (wasFullscreen && !isFullscreen) close();
       wasFullscreen = isFullscreen;
+      if (!dialog && fullscreenElement() === viewer) leaveFullscreen(); // closed before the change was finished
     }
     document.addEventListener("fullscreenchange", onFullscreen);
     document.addEventListener("webkitfullscreenchange", onFullscreen);
@@ -326,7 +345,12 @@
     bar.appendChild(hint); // the text is in extra.css, because it depends on the input device
     viewer.appendChild(bar);
 
-    new ResizeObserver(resize).observe(stage);
+    // Very old browsers have no large view
+    openButton.hidden = !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal;
+
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    else window.addEventListener("resize", resize);
+    new MutationObserver(resize).observe(stage, { childList: true }); // the theme has drawn the diagram
   }
 
   // This runs before the theme draws the diagrams. The theme then replaces the element inside the viewer.
