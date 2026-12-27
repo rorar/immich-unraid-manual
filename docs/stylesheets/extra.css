@@ -24,14 +24,6 @@
   flex-wrap: wrap;
 }
 
-.ip-replacer label {
-  font-weight: 600;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
 .ip-replacer-icon {
   font-size: 0.9rem;
 }
@@ -102,7 +94,10 @@
   text-decoration: underline;
 }
 
-.ip-link-icon {
+/* The arrow is not part of the text, so the copy button leaves it out */
+.ip-link::after {
+  content: "\00a0\2197";
+  content: "\00a0\2197" / "";
   font-size: 0.75em;
   opacity: 0.7;
 }
