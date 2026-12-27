@@ -60,9 +60,7 @@ You can do this during [Step 8](setup-immich-server.md) or later.
 Immich first installs Tailscale and then waits for your login. If you do not log in within 2 minutes, Immich starts without Tailscale.
 
 1. Click the icon of `immich-server` and select **Logs**
-2. Open the link that starts with `https://login.tailscale.com/`, and log in
-    The log shows no link if the login is already saved. Continue with the next part.
-
+2. Open the link that starts with `https://login.tailscale.com/`, and log in. If the log shows no link, the login is already saved, and you can continue with the next part.
 3. If you needed more than 2 minutes, restart `immich-server` once. The HTTPS address works only after this restart.
 
 ## 4. Turn off the key expiry
