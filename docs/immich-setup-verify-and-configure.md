@@ -206,7 +206,7 @@ Click ![Save](assets/images/Immich%20-%20Administration%20-%20Button%20Save.png)
 > For Google Takeout: I would recommend not to sync images from your mobile phone yet as it may lead to duplicates.
 
 1. Download the Immich app: [iOS App Store](https://apps.apple.com/app/immich/id1613945652) | [Google Play](https://play.google.com/store/apps/details?id=app.alextran.immich) | [F-Droid](https://f-droid.org/packages/app.alextran.immich/)
-2. Open the app and enter your server URL: `http://<your-unraid-ip>:2283`
+2. Open the app and enter your server URL: `http://<your-unraid-ip>:2283`. This address works only in your home network. For access from outside, see [Tailscale](tailscale.md).
 3. Log in with your admin account (or a user account you created)
 4. To enable auto-backup: tap the cloud icon (top right) → "Choose albums to backup" → select albums (e.g. Camera Roll) → configure foreground/background upload preferences
 5. **iOS Background Backup:** Settings → General - Background App Refresh Ensure → Immich is toggled ON and grant location permission for reliable background uploads.

@@ -50,6 +50,9 @@ With both options, the field must look like this before you continue:
 > [!NOTE]
 > Does the container fail with `error while creating mount source path '/etc/localtime'`? See the [FAQ](faq.md#q-why-does-a-container-fail-with-an-etclocaltime-error).
 
+> [!TIP]
+> Do you want to open Immich from outside your home? You can add [Tailscale](tailscale.md) now or later.
+
 ## Check the names and networks
 
 The containers only find each other if their names and networks are correct. Run this command in the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal:
