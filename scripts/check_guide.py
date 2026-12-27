@@ -266,11 +266,33 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
             elif parts.fragment and linked in ids and urllib.parse.unquote(parts.fragment) not in ids[linked]:
                 errors.append(f"Page '{page}' links to a missing heading: {link}")
         files = re.findall(r'<(?:img|script) [^>]*?src="([^"]+)"', text) + re.findall(r'<link [^>]*?href="([^"]+\.css(?:\?[^"]*)?)"', text)
+        # Badges are images from another server, but nothing else may be: it would see the address of every reader
+        others = re.findall(r'<script [^>]*?src="((?:https?:)?//[^"]+)"', text)
+        others += re.findall(r'<link (?=[^>]*rel="(?:stylesheet|preconnect|preload)")[^>]*?href="((?:https?:)?//[^"]+)"', text)
+        for source in others:
+            errors.append(f"Page '{page}' loads a file from another server: {source}")
+        if 'class="mermaid"' in text:
+            check_mermaid(site, str(page), text)
         for source in map(html.unescape, files):
             parts = urllib.parse.urlsplit(source)
             if not parts.netloc and parts.scheme != "data" and not (folder / urllib.parse.unquote(parts.path)).exists():
                 errors.append(f"Page '{page}' uses a missing file: {source}")
+    for path in site.glob("stylesheets/*.css"):
+        for source in re.findall(r'url\("([^"]+)"\)', path.read_text(encoding="utf-8")):
+            if not (path.parent / source).is_file():
+                errors.append(f"{path.name} uses a missing file: {source}")
     check_search(site, {str(folder.relative_to(root)) for folder in pages})
+
+
+def check_mermaid(site: Path, page: str, text: str) -> None:
+    """The theme needs a certain major version of Mermaid. Without our own copy, it loads that version from another server."""
+    own = re.search(r'src="[^"]*/mermaid-tiny-(\d+)[\d.]*\.js"', text)
+    bundles = "".join(path.read_text(encoding="utf-8") for path in site.glob("assets/javascripts/bundle*.js"))
+    needed = re.search(r"/mermaid@(\d+)", bundles)
+    if not own:
+        errors.append(f"Page '{page}' has a diagram, but does not load Mermaid from this website")
+    elif not needed or needed[1] != own[1]:
+        errors.append(f"This website has Mermaid {own[1]}, but the theme needs {needed[1] if needed else 'an unknown version'}")
 
 
 def check_search(site: Path, pages: set[str]) -> None:
