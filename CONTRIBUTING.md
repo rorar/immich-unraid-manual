@@ -40,10 +40,10 @@ For your first pull request, the automatic checks start after the maintainer all
 
 ```bash
 pip install -r requirements.txt
-mkdocs build --strict --site-dir site
+zensical build --clean --strict
 python scripts/check_guide.py --site site
 shellcheck scripts/*.sh scripts/dev/*.sh   # only if you changed a script
-mkdocs serve   # shows the guide at http://127.0.0.1:8000
+zensical serve   # shows the guide at http://127.0.0.1:8000
 ```
 
 ## License

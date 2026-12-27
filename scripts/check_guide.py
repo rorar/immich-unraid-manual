@@ -235,6 +235,9 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
     root = site.resolve()
     pages = {path.parent.resolve(): path.read_text(encoding="utf-8") for path in site.rglob("index.html")}
     ids = {folder: set(re.findall(r'\sid="([^"]+)"', text)) for folder, text in pages.items()}
+    for name in ("404.html", "sitemap.xml"):
+        if not (site / name).is_file():
+            errors.append(f"The site has no {name}")
     for link in sorted(required):
         address, _, anchor = link.partition("#")
         folder = (root / address).resolve()
@@ -272,8 +275,8 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
 
 def check_search(site: Path, pages: set[str]) -> None:
     """Every page must be in the search index."""
-    # MkDocs and Zensical use different places and names
-    for file, key in ((site / "search/search_index.json", "docs"), (site / "search.json", "items")):
+    # Zensical and MkDocs use different places and names
+    for file, key in ((site / "search.json", "items"), (site / "search/search_index.json", "docs")):
         if file.is_file():
             entries = json.loads(file.read_text(encoding="utf-8"))[key]
             found = {entry["location"].partition("#")[0].rstrip("/") or "." for entry in entries}

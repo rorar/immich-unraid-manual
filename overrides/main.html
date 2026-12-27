@@ -12,3 +12,9 @@
   <span class="ip-replacer-hint" id="ip-hint">Replaces <code>&lt;your-unraid-ip&gt;</code> in all instructions &amp; code blocks. Saved in your browser only.</span>
 </div>
 {% endblock %}
+
+{# Without this block, the title of the home page starts with "Home - ". Remove it when
+   https://github.com/zensical/zensical/issues/1284 is fixed. #}
+{% block htmltitle %}
+  {% if page.url %}{{ super() }}{% else %}<title>{{ config.site_name }}</title>{% endif %}
+{% endblock %}
