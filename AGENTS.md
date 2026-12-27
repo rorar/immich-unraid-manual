@@ -21,6 +21,7 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 - Do not write `wget ... | bash`. uBlock Origin blocks the copy button for it. Use `wget -nv -O /tmp/<script> <url> && bash /tmp/<script>`.
 - Show a button as an image if `assets/images/` has one. Copy the notation from another page, with `{: .inline-button }`.
 - Icons belong into `templates/docker_icons/` of unraid-templates. Do not link to icons in other projects.
+- Do not rename or remove a page or a heading without need. Templates, forum posts and issues link to them. `check_guide.py` knows some of these links, see `LINKED_ELSEWHERE`.
 - State which versions a page was tested with, and name what was not tested.
 
 ## Before a new Immich or PhotoMigrator version goes into the guide

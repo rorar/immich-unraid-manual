@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the guide still matches the Unraid templates and current releases.
 
-Usage: python scripts/check_guide.py [--site site] [--templates-ref main]
+Usage: python scripts/check_guide.py [--site site] [--site-only] [--templates-ref main]
 
 The checks cover problems that broke the guide in the past: renamed containers,
 dead links to templates and icons, a database path that the database rejects,
@@ -26,6 +26,15 @@ RAW = "https://raw.githubusercontent.com"
 TEMPLATES = f"{RAW}/rorar/unraid-templates"
 UBLOCK = f"{RAW}/uBlockOrigin/uAssets/master/filters/filters-general.txt"
 GUIDE = f"{RAW}/rorar/immich-unraid-manual/main/"
+LIVE = "https://rorar.github.io/immich-unraid-manual/"
+# Pages and headings that forum posts and issues link to. Links in the templates, README.md and scripts are found automatically.
+LINKED_ELSEWHERE = {
+    "create-docker-network/",
+    "setup-immich-server/",
+    "unraid-create-immich-shares/",
+    "faq/#q-why-does-a-container-fail-with-an-etclocaltime-error",
+    "faq/#q-do-i-need-to-set-ports-while-using-immich_internal",
+}
 # Template variables that contain the name of another container
 HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
 # Immich looks up this name by default, without a template variable
@@ -204,12 +213,45 @@ def check_version(name: str, pattern: str, docs: str, latest: str) -> None:
         print(f"{name}: tested with {match[1]}, latest is {latest}")
 
 
-def check_site(site: Path) -> None:
-    """Check links to headings and images in the built pages."""
+def guide_links(text: str) -> set[str]:
+    """Return the pages and headings of this guide that a text links to."""
+    return {link.rstrip(".,;:") for link in re.findall(rf"{re.escape(LIVE)}([\w/#-]*)", text)}
+
+
+def check_nav(docs: Path) -> None:
+    """Zensical does not report a menu entry without a page, and no program reports a page without a menu entry."""
+    nav = re.search(r"^nav:\n((?:[ #].*\n|\n)+)", Path("mkdocs.yml").read_text(encoding="utf-8"), re.MULTILINE)[1]
+    entries = set(re.findall(r"[\w/-]+\.md", nav))
+    pages = {str(path.relative_to(docs)) for path in docs.rglob("*.md")}
+    for page in sorted(entries - pages):
+        errors.append(f"The menu links to {page}, but this page does not exist")
+    for page in sorted(pages - entries):
+        errors.append(f"{page} is not in the menu (nav in mkdocs.yml)")
+
+
+def check_site(site: Path, docs: Path, required: set[str]) -> None:
+    """Check the built pages: addresses, links, images, scripts, the IP field, diagrams and the search."""
+    root = site.resolve()
     pages = {path.parent.resolve(): path.read_text(encoding="utf-8") for path in site.rglob("index.html")}
     ids = {folder: set(re.findall(r'\sid="([^"]+)"', text)) for folder, text in pages.items()}
+    for link in sorted(required):
+        address, _, anchor = link.partition("#")
+        folder = (root / address).resolve()
+        if folder not in pages:
+            errors.append(f"Others link to the page '{address}', but the site does not have it")
+        elif anchor and anchor not in ids[folder]:
+            errors.append(f"Others link to the heading '{link}', but the page does not have it")
+    for path in sorted(docs.rglob("*.md")):
+        name = path.relative_to(docs).with_suffix("")
+        folder = root if str(name) == "index" else root / name
+        if folder not in pages:
+            errors.append(f"The site has no page for {path}")
+        elif "```mermaid" in path.read_text(encoding="utf-8") and 'class="mermaid"' not in pages[folder]:
+            errors.append(f"The diagram of {path} is missing in the built page")
     for folder, text in pages.items():
-        page = folder.relative_to(site.resolve())
+        page = folder.relative_to(root)
+        if 'id="ip-input"' not in text:
+            errors.append(f"Page '{page}' has no field for the IP address")
         for link in map(html.unescape, re.findall(r'<a [^>]*?href="([^"]+)"', text)):
             target, _, anchor = link.partition("#")
             if not anchor or urllib.parse.urlsplit(link).scheme:
@@ -217,37 +259,69 @@ def check_site(site: Path) -> None:
             linked = (folder / target).resolve() if target else folder
             if linked in ids and urllib.parse.unquote(anchor) not in ids[linked]:
                 errors.append(f"Page '{page}' links to a missing heading: {link}")
-        for source in map(html.unescape, re.findall(r'<img [^>]*?src="([^"]+)"', text)):
+        files = re.findall(r'<(?:img|script) [^>]*?src="([^"]+)"', text) + re.findall(r'<link [^>]*?href="([^"]+\.css)"', text)
+        for source in map(html.unescape, files):
             if not urllib.parse.urlsplit(source).scheme and not (folder / urllib.parse.unquote(source)).exists():
-                errors.append(f"Page '{page}' shows a missing image: {source}")
+                errors.append(f"Page '{page}' uses a missing file: {source}")
+    check_search(site, {str(folder.relative_to(root)) for folder in pages})
+
+
+def check_search(site: Path, pages: set[str]) -> None:
+    """Every page must be in the search index."""
+    # MkDocs and Zensical use different places and names
+    for file, key in ((site / "search/search_index.json", "docs"), (site / "search.json", "items")):
+        if file.is_file():
+            entries = json.loads(file.read_text(encoding="utf-8"))[key]
+            found = {entry["location"].partition("#")[0].rstrip("/") or "." for entry in entries}
+            for page in sorted(pages - found):
+                errors.append(f"The search does not know the page '{page}'")
+            return
+    errors.append("The site has no search index")
+
+
+def check_content(docs_dir: Path, ref: str) -> dict[str, ET.Element]:
+    """Compare the text of the guide with the templates and the current releases."""
+    docs = "\n".join(path.read_text(encoding="utf-8") for path in sorted(docs_dir.glob("*.md")))
+    immich = latest_release("immich-app/immich")
+    templates = load_linked_files(docs, ref)
+    check_container_names(docs, templates)
+    check_field_names(docs, templates)
+    check_template_names((docs_dir / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
+    check_install_tabs(docs_dir, templates)
+    check_buttons(docs_dir)
+    check_copy_commands(docs_dir)
+    check_downloads(docs_dir)
+    check_database(templates, immich)
+    check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
+    check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))
+    return templates
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--docs", type=Path, default=Path("docs"))
     parser.add_argument("--site", type=Path, help="folder with the built site")
+    parser.add_argument("--site-only", action="store_true", help="check only the built site, without a network connection")
     parser.add_argument("--templates-ref", default="main", help="branch or commit of rorar/unraid-templates")
     args = parser.parse_args()
+    if args.site_only and not args.site:
+        parser.error("--site-only needs --site")
 
-    docs = "\n".join(path.read_text(encoding="utf-8") for path in sorted(args.docs.glob("*.md")))
-    immich = latest_release("immich-app/immich")
-    templates = load_linked_files(docs, args.templates_ref)
-    check_container_names(docs, templates)
-    check_field_names(docs, templates)
-    check_template_names((args.docs / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
-    check_install_tabs(args.docs, templates)
-    check_buttons(args.docs)
-    check_copy_commands(args.docs)
-    check_downloads(args.docs)
-    check_database(templates, immich)
-    check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
-    check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))
+    required = set(LINKED_ELSEWHERE)
+    for path in (Path("README.md"), *sorted(Path("scripts").rglob("*.sh"))):
+        required |= guide_links(path.read_text(encoding="utf-8"))
+    check_nav(args.docs)
+    summary = "Site checked"
+    if not args.site_only:
+        templates = check_content(args.docs, args.templates_ref)
+        required |= {link for template in templates.values() for link in guide_links(" ".join(template.itertext()))}
+        summary = f"{len(templates)} templates checked"
     if args.site:
-        check_site(args.site)
+        check_site(args.site, args.docs, required)
 
     for error in errors:
         print(f"::error::{error}" if os.environ.get("GITHUB_ACTIONS") else f"ERROR: {error}")
-    print(f"{len(templates)} templates checked, {len(errors)} problems found")
+    print(f"{summary}, {len(errors)} problems found")
     return 1 if errors else 0
 
 
