@@ -1,7 +1,8 @@
 /**
  * Mermaid Diagram Fullscreen Viewer
  *
- * Wraps the .mermaid element in a temporary fullscreen container
+ * Adds a Fullscreen button below every diagram. A click wraps the
+ * .mermaid element in a temporary fullscreen container
  * with a close button. On exit, the element is moved back.
  *
  * Zoom: browser native (Ctrl+/- or pinch on mobile).
@@ -62,3 +63,30 @@ function openMermaidFullscreen(btnEl) {
   document.addEventListener("fullscreenchange", onFsChange);
   document.addEventListener("webkitfullscreenchange", onFsChange);
 }
+
+/**
+ * Add the button below every diagram that does not have one yet.
+ *
+ * The theme takes the class "mermaid" away while it draws a diagram. So look
+ * for diagrams at once, before the theme starts, and again when all is loaded.
+ */
+function addFullscreenButtons() {
+  "use strict";
+
+  document.querySelectorAll("pre.mermaid, div.mermaid").forEach(function (el) {
+    var next = el.nextElementSibling;
+    if (next && next.classList.contains("mermaid-expand-btn")) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mermaid-expand-btn";
+    btn.textContent = "\u2922 Fullscreen";
+    btn.addEventListener("click", function () {
+      openMermaidFullscreen(btn);
+    });
+    el.insertAdjacentElement("afterend", btn);
+  });
+}
+
+addFullscreenButtons();
+window.addEventListener("load", addFullscreenButtons);

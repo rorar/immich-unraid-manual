@@ -80,9 +80,6 @@ markdown_extensions:
   - toc:
       permalink: true
 
-hooks:
-  - hooks/mermaid_fullscreen.py
-
 plugins:
   - search
   - callouts

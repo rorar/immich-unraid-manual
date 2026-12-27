@@ -6,7 +6,7 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 
 - `docs/` — the pages. The order is in the `nav` section of `mkdocs.yml`.
 - `assets/images/` — screenshots. `docs/assets` is a symbolic link to `assets`.
-- `hooks/`, `overrides/`, `docs/javascripts/`, `docs/stylesheets/` — fullscreen button for diagrams and IP replacer
+- `overrides/`, `docs/javascripts/`, `docs/stylesheets/` — fullscreen button for diagrams and IP replacer
 - `scripts/` — see [scripts/README.md](scripts/README.md) for each script and its purpose
 - The container templates are in a second repository: https://github.com/rorar/unraid-templates. A change there can break this guide, for example a renamed container.
 
