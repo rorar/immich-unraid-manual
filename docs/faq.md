@@ -52,6 +52,8 @@ This happens if you installed a container from Community Apps and did not change
 
 If `immich_internal` is not in the list, create it first. See [Step 2](create-docker-network.md#create-the-network).
 
+**Are the networks correct, and is Use Tailscale on for `immich-server`?** Set **Tailscale Userspace Networking** to `Enabled`. See [Tailscale](tailscale.md#if-something-does-not-work).
+
 ## Q: Why does a container fail with an `/etc/localtime` error?
 **A:** On some Unraid 7.3.x systems, a container does not start and shows this error:
 
