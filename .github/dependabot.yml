@@ -1,0 +1,27 @@
+# Dependabot opens pull requests for new versions. Security updates come at once, all others once a month.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    # Wait for new versions to prove themselves, because manipulated releases are often found within days
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Wait for new versions to prove themselves, because manipulated releases are often found within days
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build"

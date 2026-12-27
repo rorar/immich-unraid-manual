@@ -42,7 +42,6 @@ for f in "${ARCHIVES[@]}"; do
   done < <(tar --quoting-style=literal -tzf "$f" 2>/dev/null)
 
   MISSING_COUNT=${#MISSING[@]}
-  VERIFIED=$((EXPECTED - MISSING_COUNT))
 
   if [ "$ARCHIVE_OK" -eq 0 ]; then
     echo "WARNING: $f - extraction failed (see the tar errors above)."
