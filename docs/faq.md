@@ -35,6 +35,23 @@ Only the Immich server needs a port mapping (2283) so you can access the web UI 
 
 **Did you install the database before 25 December 2026?** The older template had a port field, and Unraid opened port 5432 for your whole home network. Immich does not need it. To close the port, edit the database container, click ![Remove](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Remove.png){: .inline-button } next to **Port: PostgreSQL**, and click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }. Keep the port only if you connect to the database from another device.
 
+## Q: Why does the Immich server not find the database?
+**A:** The containers are probably in different networks. The log of `immich-server` then shows this error:
+
+```
+getaddrinfo ENOTFOUND immich-vectorchord-db
+```
+
+This happens if you installed a container from Community Apps and did not change the network. Community Apps replaces `immich_internal` with a different network, for example `br0`. On `br0`, the container also gets its own address in your home network, so other devices can reach it.
+
+1. Find the containers with the wrong network. Use the command from [Step 8](setup-immich-server.md#check-the-names-and-networks).
+2. Click the icon of the container and select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button }
+3. Set **Network Type** to `Custom : immich_internal`
+4. Click ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button }. Your data and all other settings stay as they are.
+5. Restart `immich-server`
+
+If `immich_internal` is not in the list, create it first. See [Step 2](create-docker-network.md#create-the-network).
+
 ## Q: Why does a container fail with an `/etc/localtime` error?
 **A:** On some Unraid 7.3.x systems, a container does not start and shows this error:
 

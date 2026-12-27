@@ -2,7 +2,7 @@
 [![Immich](https://img.shields.io/badge/tested%20with%20Immich-v4.0.1-4250e4)](https://immich.app)
 [![Unraid](https://img.shields.io/badge/Unraid-7+-e22d2d)](https://unraid.net)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://www.postgresql.org)
-[![VectorChord](https://img.shields.io/badge/VectorChord-1.5.0-E6DB3D)](https://github.com/tensorchord/VectorChord)
+[![VectorChord](https://img.shields.io/badge/VectorChord-1.5.0-E6DB3D)](https://github.com/pgsty/vchord)
 [![Valkey](https://img.shields.io/badge/Valkey-9.1-d63f84)](https://valkey.io)
 
 # Immich on Unraid — Performance Setup Guide

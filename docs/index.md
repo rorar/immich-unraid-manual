@@ -2,7 +2,7 @@
 [![Immich](https://img.shields.io/badge/tested%20with%20Immich-v4.0.1-4250e4)](https://immich.app)
 [![Unraid](https://img.shields.io/badge/Unraid-7+-e22d2d)](https://unraid.net)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://www.postgresql.org)
-[![VectorChord](https://img.shields.io/badge/VectorChord-1.5.0-E6DB3D)](https://github.com/tensorchord/VectorChord)
+[![VectorChord](https://img.shields.io/badge/VectorChord-1.5.0-E6DB3D)](https://github.com/pgsty/vchord)
 [![Valkey](https://img.shields.io/badge/Valkey-9.1-d63f84)](https://valkey.io)
 
 # Unraid Immich "Performance" Setup + Google Takeout Guide
@@ -67,7 +67,7 @@ This version of the guide was tested with Immich v4.0.1, PhotoMigrator 5.0.0 and
 | | [Phase 2: Download Takeout via Firefox](google-takeout-download-with-firefox.md) | Download exports directly to Unraid via Firefox container |
 | 2 | [Create Docker Network](create-docker-network.md) | `immich_internal` network for container communication |
 | 3 | [Choose GPU Platform](choose-gpu-platform.md) | Select templates for your GPU (NVIDIA/Intel/AMD/CPU) |
-| 4 | [Download Docker Templates](download-docker-templates.md) | Download all Unraid container templates |
+| 4 | [Download Docker Templates](download-docker-templates.md) | Two ways to get the Unraid container templates: Community Apps or terminal |
 | 5 | [PostgreSQL Setup](setup-postgresql.md) | Database with VectorChord for vector search |
 | 6 | [Valkey Setup](setup-valkey.md) | Redis-compatible cache/message broker |
 | 7 | [Machine Learning Setup](setup-machine-learning.md) | Face recognition, CLIP search, OCR |

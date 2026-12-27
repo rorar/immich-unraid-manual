@@ -1,10 +1,15 @@
 # Step 4: Download Docker Templates
 
-You can get the templates in two ways. Both lead to the same settings form, so the next steps are the same.
+You can get the templates in two ways. Both lead to the same settings form. The next steps have a tab for each option.
+
+| | Option A: Community Apps | Option B: Terminal |
+|---|---|---|
+| What you do here | Nothing. You open each template in its own step. | You download the template files with commands |
+| Network in the settings form | You have to select it yourself, for every container | Already selected |
 
 ## Option A: Community Apps
 
-All templates of this guide are in the Unraid app store.
+All templates of this guide are in the Unraid app store. Go on with [Step 5](setup-postgresql.md) and select the tab **Option A: Community Apps** there.
 
 Quicklink to all templates of this guide (paste into your browser while logged into Unraid):
 
@@ -12,25 +17,32 @@ Quicklink to all templates of this guide (paste into your browser while logged i
 http://<your-unraid-ip>/Apps?search=rorar+immich
 ```
 
-1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar immich`
-2. Choose the template from the table
-3. Check that it comes from **rorar's Repository**, because the store has other Immich templates too
-4. Click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }. Unraid opens the settings form.
-5. Fill out the form with the values from the step in the last column
-
-| Template | Needed for | Settings |
-|---|---|---|
-| `immich-vectorchord-db` | Everyone | [Step 5](setup-postgresql.md) |
-| `immich-valkey` | Everyone | [Step 6](setup-valkey.md) |
-| `immich-machine-learning-cpu`, `-cuda`, `-openvino` or `-rocm` | Everyone, choose one ([Step 3](choose-gpu-platform.md)) | [Step 7](setup-machine-learning.md) |
-| `immich-server-cpu`, `-qsv-vaapi` or `-nvenc` | Everyone, choose one ([Step 3](choose-gpu-platform.md)) | [Step 8](setup-immich-server.md) |
-| `photomigrator` | Google Takeout only | [Phase 3](google-takeout-import-with-photomigrator.md) |
-| `immich-power-tools` | Optional | [Immich Power Tools](immich-power-tools.md) |
-
 > [!IMPORTANT]
-> Install the containers one after the other, in the order of the table. In Steps 5 to 8, skip the instructions to click ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button } and to select a template. Everything else stays the same, including the **Name** that you have to change in Steps 7 and 8.
+> - Install the containers one after the other, in the order of the table below.
+> - Community Apps replaces the network `immich_internal` with a different one, for example `br0`. The containers then do not find each other. Set **Network Type** to `Custom : immich_internal` in every form.
+> - The store has other Immich templates too. Use the names from the table. The cards show **rorar's Repository** or **Official Container** below the name.
 
-## Option B: Download in the terminal
+## Template names
+
+Some templates have a different name in the store and in the template list of Unraid. The template is the same.
+
+| Needed for | Option A: name in the store | Option B: name in the template list | Settings |
+|---|---|---|---|
+| Everyone | `immich-vectorchord-db` | `immich-postgres-official` | [Step 5](setup-postgresql.md) |
+| Everyone | `immich-valkey` | `immich-valkey` | [Step 6](setup-valkey.md) |
+| Machine learning, CPU | `immich-machine-learning-cpu` | `immich-machine-learning` | [Step 7](setup-machine-learning.md) |
+| Machine learning, NVIDIA | `immich-machine-learning-cuda` | `immich-machine-learning-cuda` | [Step 7](setup-machine-learning.md) |
+| Machine learning, Intel | `immich-machine-learning-openvino` | `immich-machine-learning-openvino` | [Step 7](setup-machine-learning.md) |
+| Machine learning, AMD | `immich-machine-learning-rocm` | `immich-machine-learning-rocm` | [Step 7](setup-machine-learning.md) |
+| Server, CPU | `immich-server-cpu` | `immich-server` | [Step 8](setup-immich-server.md) |
+| Server, Intel or AMD | `immich-server-qsv-vaapi` | `immich-server-qsv-vaapi` | [Step 8](setup-immich-server.md) |
+| Server, NVIDIA | `immich-server-nvenc` | `immich-server-nvenc` | [Step 8](setup-immich-server.md) |
+| Google Takeout only | `photomigrator` | `photomigrator` | [Phase 3](google-takeout-import-with-photomigrator.md) |
+| Optional | `immich-power-tools` | `immich-power-tools` | [Immich Power Tools](immich-power-tools.md) |
+
+You need one machine learning template and one server template. [Step 3](choose-gpu-platform.md) shows which ones fit your GPU.
+
+## Option B: Terminal
 
 Quicklink to the Unraid terminal (paste into your browser while logged into Unraid):
 

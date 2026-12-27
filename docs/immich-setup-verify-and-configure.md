@@ -133,7 +133,7 @@ Under **Video Transcoding → Hardware Acceleration**, set the **Acceleration AP
 
 | Template | Acceleration API |
 |----------|-----------------|
-| `immich-server` (CPU only) | Disabled |
+| `immich-server-cpu` or `immich-server` (CPU only) | Disabled |
 | `immich-server-qsv-vaapi` (Intel) | Quick Sync |
 | `immich-server-qsv-vaapi` (AMD) | VAAPI |
 | `immich-server-nvenc` (NVIDIA) | NVENC |

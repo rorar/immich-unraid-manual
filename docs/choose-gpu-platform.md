@@ -33,6 +33,8 @@ graph TD
 | **Older AMD** (Polaris, Vega, RX 5000) | `immich-server-qsv-vaapi` | `immich-machine-learning-rocm` with [`ROCM_OLDER_CARD`](rocm-older-amd-cards.md) set to `true`, or `immich-machine-learning` (CPU) |
 | **NVIDIA** (Pascal+) | `immich-server-nvenc` | `immich-machine-learning-cuda` |
 
+In Community Apps, the two CPU templates have the names `immich-server-cpu` and `immich-machine-learning-cpu`.
+
 You can change the machine learning template later. Your photos and the results so far stay as they are.
 
 ## Before you choose a graphics card template
