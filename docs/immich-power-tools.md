@@ -61,4 +61,4 @@ With both options, the field must look like this before you continue:
 
 **Optional:** For natural language search, configure AI provider settings under Advanced (supports OpenAI, Ollama, and other OpenAI-compatible APIs).
 
-**Note:** Add this container to your `Immich` folder in FolderView3 after the `immich-server` container.
+**Note:** Add this container to your `Immich` folder in FolderView3 after the `immich-server` container. If you used the command in [Step 9](container-start-order-folderview3.md), run it again.
