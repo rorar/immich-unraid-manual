@@ -9,7 +9,9 @@
 
 A step-by-step guide for an optimal setup of [Immich](https://immich.app) on [Unraid](https://unraid.net), including Google Takeout migration with [PhotoMigrator](https://github.com/jaimetur/PhotoMigrator).
 
-**[Read the full documentation](https://rorar.github.io/immich-unraid-manual/)**
+<p align="center">
+  <a href="https://rorar.github.io/immich-unraid-manual/"><img src=".github/readme-button.svg" width="520" alt="Set up Immich on your Unraid server: open the step-by-step guide"></a>
+</p>
 
 ## What's covered
 
