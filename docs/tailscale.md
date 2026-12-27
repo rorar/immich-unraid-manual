@@ -42,7 +42,7 @@ You can do this during [Step 8](setup-immich-server.md) or later.
     | **Enable Tailscale SSH** | `No` | Immich does not need it |
     | **Tailscale Serve** | `Serve` | Creates the HTTPS address inside your tailnet. Do not select `Funnel`, because it opens Immich to the whole internet. |
     | **Tailscale Serve Port** | `2283` | The port of Immich in the container |
-    | **Tailscale Extra Parameters** | `--timeout=120s` | Immich starts after 2 minutes at the latest, even if Tailscale cannot connect |
+    | **Tailscale Extra Parameters** | `--timeout=120s` | Immich waits for the Tailscale connection for 2 minutes at most, then it starts without it |
     | **Tailscale State Directory** | `/cache/.tailscale_state` | Keeps the login after an update. Newer templates fill this in. |
 
     ![Tailscale fields of the Immich server template](assets/images/Unraid%20-%20Template%20Immich%20Server%20-%20Tailscale.png)
@@ -57,10 +57,12 @@ You can do this during [Step 8](setup-immich-server.md) or later.
 
 ## 3. Log in
 
-Immich waits for the login. After 2 minutes, it starts without Tailscale.
+Immich first installs Tailscale and then waits for your login. If you do not log in within 2 minutes, Immich starts without Tailscale.
 
 1. Click the icon of `immich-server` and select **Logs**
 2. Open the link that starts with `https://login.tailscale.com/`, and log in
+    The log shows no link if the login is already saved. Continue with the next part.
+
 3. If you needed more than 2 minutes, restart `immich-server` once. The HTTPS address works only after this restart.
 
 ## 4. Turn off the key expiry
@@ -120,4 +122,9 @@ Tested with Unraid 7.3.2 and Immich v4.0.1:
 - HTTPS address and login in a real tailnet
 - With the start script of Unraid and a local login server: updates of the container, expired key, no connection to the login server, no internet connection during an update, both modes of **Userspace Networking**
 
-Not tested: a shared device, and the switch between both addresses in the Immich app.
+Not tested:
+
+- a shared device, and the switch between both addresses in the Immich app
+- a real tailnet that uses its own DNS servers for all devices. This error was reproduced with the local login server only.
+
+The steps in the Tailscale admin console and the notes about sharing come from the Tailscale documentation.
