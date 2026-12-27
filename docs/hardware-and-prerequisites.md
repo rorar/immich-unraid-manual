@@ -34,6 +34,7 @@
 
 > [!TIP]
 > Not required but a sanity check - If you want to opt-out of Google Photos (=destroy your Google Photos library) and start with Immich, make sure to have healthy disks. It *might* be a good idea
+>
 > 1. to have an offsite backup and
 > 2. run a SMART test on your disks and check the health status
 >

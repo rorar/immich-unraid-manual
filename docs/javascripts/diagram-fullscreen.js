@@ -7,6 +7,7 @@
  *
  * Zoom: browser native (Ctrl+/- or pinch on mobile).
  * Exit: Close button, Esc key, or browser fullscreen controls.
+ * iPhones cannot show a part of a page in fullscreen, so they get no button.
  */
 
 function openMermaidFullscreen(btnEl) {
@@ -28,7 +29,7 @@ function openMermaidFullscreen(btnEl) {
 
   var closeBtn = document.createElement("button");
   closeBtn.className = "mermaid-close-btn";
-  closeBtn.setAttribute("aria-label", "Exit fullscreen");
+  closeBtn.setAttribute("aria-label", "Close fullscreen");
   closeBtn.textContent = "\u2715 Close";
   closeBtn.addEventListener("click", function () {
     if (document.exitFullscreen) document.exitFullscreen();
@@ -72,6 +73,8 @@ function openMermaidFullscreen(btnEl) {
  */
 function addFullscreenButtons() {
   "use strict";
+
+  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) return;
 
   document.querySelectorAll("pre.mermaid, div.mermaid").forEach(function (el) {
     var next = el.nextElementSibling;

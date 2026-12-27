@@ -23,7 +23,8 @@
   function escapeHtml(str) {
     var div = document.createElement("div");
     div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+    // Quotes too, because the text also goes into the href attribute of a link
+    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   /**
@@ -89,7 +90,7 @@
           // Has port → app URL → clickable link
           var href = safeProto + "://" + safeIp + p + pa;
           return '<a href="' + href + '" class="ip-link" target="_blank" rel="noopener">' +
-            display + '<span class="ip-link-icon" aria-hidden="true">\u00a0\u2197</span></a>';
+            display + "</a>";
         } else {
           // No port → Unraid UI path → plain text (user must copy-paste)
           return '<span class="ip-replaced">' + display + "</span>";
