@@ -34,6 +34,13 @@ if ((${#missing[@]} > 0)); then
 fi
 for name in "${OPTIONAL[@]}"; do if exists "$name"; then CONTAINERS+=("$name"); fi; done
 
+# FolderView3 and its relatives change the same pages, so only one of them can be installed
+for other in folder.view:FolderView folder.view2:FolderView2 folderview.plus:"FolderView Plus" folderview.pro:"FolderView Pro"; do
+    if [[ -d ${PLUGIN%/*}/${other%%:*} ]]; then
+        fail "This command needs FolderView3, but ${other#*:} is installed, and only one FolderView plugin can be installed at a time. Nothing was changed. Create the Immich folder by hand in ${other#*:}, or move your folders to FolderView3 first. See the section Migrating at https://github.com/chodeus/folder.view3"
+    fi
+done
+
 if [[ ! -d $PLUGIN ]]; then
     echo "Installing the plugin FolderView3 ..."
     plugin install "$PLUGIN_URL" </dev/null || fail "FolderView3 could not be installed. Install it from the Apps tab, then run this command again."
