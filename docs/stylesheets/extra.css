@@ -129,68 +129,133 @@
   opacity: 0.7;
 }
 
-/* Mermaid fullscreen button (inserted as sibling after .mermaid element) */
-.mermaid-expand-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0.5rem auto 0;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--md-accent-fg-color);
+/* Diagrams: zoom, move and large view, see diagram-viewer.js */
+.diagram {
+  margin: 1em 0;
+}
+
+.diagram-stage {
+  overflow: hidden;
   border-radius: 4px;
-  background: var(--md-accent-fg-color--transparent);
-  color: var(--md-accent-fg-color);
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: filter 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
 }
 
-.mermaid-expand-btn:hover {
-  filter: brightness(1.15);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+.diagram-stage > * {
+  margin: 0 !important;
+  transform-origin: 0 0;
 }
 
-/* Fullscreen wrapper — contains .mermaid element + close button */
-.mermaid-fs-wrapper {
-  background: var(--md-default-bg-color, #fff);
+.diagram--zoomed .diagram-stage {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 0 0 1px var(--md-default-fg-color--lighter);
+}
+
+.diagram--drag .diagram-stage {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagram--smooth .diagram-stage > * {
+    transition: transform 0.2s ease;
+  }
+}
+
+.diagram-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  overflow: auto;
-  position: relative;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
 }
 
-.mermaid-fs-wrapper .mermaid {
-  width: 95vw !important;
-  max-height: 90vh;
-}
-
-.mermaid-fs-wrapper .mermaid svg {
-  width: 100% !important;
-  height: auto !important;
-  max-height: 85vh;
-}
-
-/* Close button — top-right corner, adapts to light/dark mode */
-.mermaid-close-btn {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 10;
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--md-default-fg-color--lighter);
-  border-radius: 6px;
-  background: var(--md-default-bg-color, #fff);
-  color: var(--md-default-fg-color, #333);
-  font-size: 0.85rem;
+.diagram-button {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: 4px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.75rem;
   cursor: pointer;
-  opacity: 0.85;
-  transition: opacity 0.15s;
 }
 
-.mermaid-close-btn:hover {
-  opacity: 1;
+.diagram-button:hover {
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.diagram-hint {
+  color: var(--md-default-fg-color--light);
+}
+
+.diagram-hint::before {
+  content: "Ctrl + scroll to zoom, drag to move";
+}
+
+@media (pointer: coarse) {
+  .diagram-hint::before {
+    content: "Zoom with two fingers";
+  }
+}
+
+.diagram-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+.diagram-dialog .diagram {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--md-default-bg-color);
+}
+
+.diagram-dialog .diagram-stage {
+  flex: 1;
+  min-height: 0;
+  box-shadow: none;
+  touch-action: none;
+}
+
+.diagram-dialog .diagram-bar {
+  margin: 0;
+  padding: 0.5rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.diagram-close,
+.diagram-dialog .diagram-open {
+  display: none;
+}
+
+.diagram-dialog .diagram-close {
+  display: inline-block;
+}
+
+@media print {
+  .diagram-bar {
+    display: none;
+  }
+
+  .diagram-stage > * {
+    transform: none !important;
+  }
 }
 
 /* "Important" and "Caution" notes: Zensical has no style for them, and a caution must not

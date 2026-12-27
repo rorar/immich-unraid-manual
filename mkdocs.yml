@@ -91,7 +91,7 @@ plugins:
 
 extra_javascript:
   - javascripts/ip-replacer.js
-  - javascripts/diagram-fullscreen.js
+  - javascripts/diagram-viewer.js
 
 extra_css:
   - stylesheets/extra.css

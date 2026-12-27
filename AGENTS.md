@@ -6,7 +6,7 @@ Guide for Immich on Unraid, built with [Zensical](https://zensical.org) and publ
 
 - `docs/` — the pages. The order is in the `nav` section of `mkdocs.yml`.
 - `assets/images/` — screenshots. `docs/assets` is a symbolic link to `assets`.
-- `overrides/`, `docs/javascripts/`, `docs/stylesheets/` — fullscreen button for diagrams and IP replacer
+- `overrides/`, `docs/javascripts/`, `docs/stylesheets/` — zoom and large view for diagrams, and IP replacer
 - `docs/fonts/`, `docs/javascripts/vendor/` — fonts and Mermaid from other projects, with their licenses
 - `scripts/` — see [scripts/README.md](scripts/README.md) for each script and its purpose
 - The container templates are in a second repository: https://github.com/rorar/unraid-templates. A change there can break this guide, for example a renamed container.
@@ -38,6 +38,7 @@ Guide for Immich on Unraid, built with [Zensical](https://zensical.org) and publ
 pip install -r requirements.txt
 zensical build --clean --strict
 python scripts/check_guide.py --site site
+python scripts/dev/test_diagram.py   # after a change of the diagram or its viewer
 shellcheck scripts/*.sh scripts/dev/*.sh
 ```
 
@@ -54,7 +55,7 @@ shellcheck scripts/*.sh scripts/dev/*.sh
 - Zensical ignores plugins that it does not know, without a message. Look them up in [its list](https://zensical.org/docs/compatibility/mkdocs/plugins/) first.
 - Every pull request is compared with its target branch. A lost page or heading stops it. If only the versions change, every other difference stops it too. If a difference is correct, add it to `EXPECTED` in `scripts/dev/compare_site.py`.
 - If `main` itself does not build, this comparison fails for the repair too. The maintainer can merge it with the exception for administrators.
-- `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12.
+- `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12. The same applies to `requirements-test.txt`, which is only for the browser test.
 - `docs/fonts/` and `docs/javascripts/vendor/` hold copies of fonts and Mermaid, so that readers do not load them from Google or unpkg.com. Dependabot does not update them. `check_guide.py` reports it if the theme needs another major version of Mermaid. Then take `mermaid.tiny.js` from the npm package `@mermaid-js/tiny`.
 - GitHub Actions use a commit hash, with the version as a comment
 - Dependabot opens pull requests for new versions. Merge them when the check is green.
