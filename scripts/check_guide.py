@@ -155,6 +155,14 @@ def check_buttons(docs: Path) -> None:
                     errors.append(f"{path}:{number} shows the button '{name}' as text, but there is an image of it")
 
 
+def check_downloads(docs: Path) -> None:
+    """Without -N, wget keeps an older template and saves the new one as .xml.1."""
+    for path in sorted(docs.glob("*.md")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.search(r"^\s*wget .*/dockerMan/templates/", line) and " -N " not in line:
+                errors.append(f"{path}: this download does not replace an older template, add -N: {line.strip()[:120]}")
+
+
 def check_copy_commands(docs: Path) -> None:
     """uBlock Origin blocks the copy button for commands that look like an attack, such as 'wget ... | bash'."""
     rule = re.search(
@@ -230,6 +238,7 @@ def main() -> int:
     check_install_tabs(args.docs, templates)
     check_buttons(args.docs)
     check_copy_commands(args.docs)
+    check_downloads(args.docs)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
     check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))

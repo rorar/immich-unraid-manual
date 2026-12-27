@@ -31,7 +31,7 @@ The guide remembers the option that you chose in the previous steps.
     Download the template:
 
     ```bash
-    wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-power-tools.xml
+    wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-power-tools.xml
     ```
 
     Quicklink to add a new Docker container (paste into your browser while logged into Unraid):
