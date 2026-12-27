@@ -29,6 +29,7 @@ theme:
     - navigation.footer
     - navigation.path
     - content.code.copy
+    - content.tabs.link
     - search.suggest
     - search.highlight
     - toc.follow

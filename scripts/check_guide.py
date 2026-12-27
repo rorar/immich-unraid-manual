@@ -28,6 +28,17 @@ GUIDE = f"{RAW}/rorar/immich-unraid-manual/main/"
 HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
 # Immich looks up this name by default, without a template variable
 DEFAULT_HOSTS = {"immich-machine-learning"}
+# Pages that install a container, with the start of the template file names they cover
+INSTALL_PAGES = {
+    "setup-postgresql.md": "immich-postgres",
+    "setup-valkey.md": "immich-valkey",
+    "setup-machine-learning.md": "immich-machine-learning",
+    "setup-immich-server.md": "immich-server",
+    "google-takeout-import-with-photomigrator.md": "photomigrator",
+    "immich-power-tools.md": "immich-power-tools",
+}
+STORE_TAB = "Option A: Community Apps"
+TERMINAL_TAB = "Option B: Terminal"
 
 errors: list[str] = []
 
@@ -104,8 +115,30 @@ def check_field_names(docs: str, templates: dict[str, ET.Element]) -> None:
 def check_template_names(page: str, templates: dict[str, ET.Element]) -> None:
     """The table on the download page must use the names that the app store shows."""
     names = {template.findtext("Name") for template in templates.values()}
-    for name in sorted(set(re.findall(r"^\| `((?:immich|photomigrator)[a-z-]*)`", page, re.MULTILINE)) - names):
+    for name in sorted(set(re.findall(r"^\| [^|`]+ \| `((?:immich|photomigrator)[a-z-]*)`", page, re.MULTILINE)) - names):
         errors.append(f"The guide names the template {name}, but no linked template has this name")
+
+
+def check_install_tabs(docs: Path, templates: dict[str, ET.Element]) -> None:
+    """Each install page must cover both ways to get a template, with the name that Unraid shows there."""
+    for file in templates:
+        if not file.startswith(tuple(INSTALL_PAGES.values())):
+            errors.append(f"The guide links to {file}, but no install page covers it")
+    for name, prefix in INSTALL_PAGES.items():
+        text = (docs / name).read_text(encoding="utf-8")
+        tabs = dict(re.findall(r'^=== "([^"]+)"\n((?:\n| {4}.*\n)+)', text, re.MULTILINE))
+        for label in (STORE_TAB, TERMINAL_TAB):
+            if label not in tabs:
+                errors.append(f"{name} has no tab '{label}'")
+            elif "`Custom : immich_internal`" not in tabs[label]:
+                errors.append(f"{name} does not tell the reader to check the network in the tab '{label}'")
+        for file, template in templates.items():
+            if not file.startswith(prefix):
+                continue
+            # The store shows the name inside the template, the template list shows the file name
+            for label, shown in ((STORE_TAB, template.findtext("Name")), (TERMINAL_TAB, file.removesuffix(".xml"))):
+                if label in tabs and f"`{shown}`" not in tabs[label]:
+                    errors.append(f"{name} does not name the template '{shown}' in the tab '{label}'")
 
 
 def check_buttons(docs: Path) -> None:
@@ -176,6 +209,7 @@ def main() -> int:
     check_container_names(docs, templates)
     check_field_names(docs, templates)
     check_template_names((args.docs / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
+    check_install_tabs(args.docs, templates)
     check_buttons(args.docs)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)

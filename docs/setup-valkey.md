@@ -2,20 +2,43 @@
 
 Valkey is a Redis-compatible cache used by Immich as a message broker.
 
-Quicklink to add a new Docker container (paste into your browser while logged into Unraid):
+## Open the template
 
-```
-http://<your-unraid-ip>/Docker/AddContainer
-```
+Use the option that you chose in [Step 4](download-docker-templates.md). The guide remembers your choice on the next pages.
 
-1. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab → ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button }
-2. Select the `immich-valkey` template
-3. Configure:
-    - **Network:** `immich_internal`
-    - All other defaults are fine
-4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
+=== "Option A: Community Apps"
 
-That's it — Valkey needs no special configuration for Immich.
+    Quicklink to the template in the app store (paste into your browser while logged into Unraid):
+
+    ```
+    http://<your-unraid-ip>/Apps?search=rorar+valkey
+    ```
+
+    1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar valkey`
+    2. Find `immich-valkey` and click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }.
+    3. If the window **Attention** appears, read the requirements and click **OK**. Unraid opens the settings form.
+    4. Set **Network Type** to `Custom : immich_internal`. Community Apps does not keep the network of the template. It selects a different one, for example `Custom : br0`.
+
+=== "Option B: Terminal"
+
+    Quicklink to add a new Docker container (paste into your browser while logged into Unraid):
+
+    ```
+    http://<your-unraid-ip>/Docker/AddContainer
+    ```
+
+    1. Open the quicklink, or go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab → ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button }
+    2. Open the **Template** list and select `immich-valkey` under **Default templates**
+    3. Check that **Network Type** shows `Custom : immich_internal`
+
+With both options, the field must look like this before you continue:
+
+![Network Type with the value Custom : immich_internal](assets/images/Unraid%20-%20Template%20general%20-%20Network%20Type.png)
+
+## Fill out the form
+
+1. Keep the defaults. Valkey needs no special configuration for Immich.
+2. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container.
 
 > [!NOTE]
 > You don't need to set a port. See [FAQ](faq.md#q-do-i-need-to-set-ports-while-using-immich_internal).

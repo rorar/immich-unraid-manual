@@ -2,20 +2,46 @@
 
 The ML service handles face recognition, CLIP-based image search, and OCR. Models are downloaded on first use and cached (several GB).
 
-Quicklink to add a new Docker container (paste into your browser while logged into Unraid):
+## Open the template
 
-```
-http://<your-unraid-ip>/Docker/AddContainer
-```
+Use the option that you chose in [Step 4](download-docker-templates.md). The guide remembers your choice on the next pages.
 
-1. Go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab → ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button }
-2. Select the `immich-machine-learning` template matching your GPU (see [Step 3](choose-gpu-platform.md))
-3. Configure:
+=== "Option A: Community Apps"
+
+    Quicklink to the template in the app store (paste into your browser while logged into Unraid):
+
+    ```
+    http://<your-unraid-ip>/Apps?search=rorar+immich+machine+learning
+    ```
+
+    1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar immich machine learning`
+    2. Find the template for your GPU (see [Step 3](choose-gpu-platform.md)): `immich-machine-learning-cpu`, `immich-machine-learning-cuda`, `immich-machine-learning-openvino` or `immich-machine-learning-rocm`. Then click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }.
+    3. If the window **Attention** appears, read the requirements and click **OK**. Unraid opens the settings form.
+    4. Set **Network Type** to `Custom : immich_internal`. Community Apps does not keep the network of the template. It selects a different one, for example `Custom : br0`.
+
+=== "Option B: Terminal"
+
+    Quicklink to add a new Docker container (paste into your browser while logged into Unraid):
+
+    ```
+    http://<your-unraid-ip>/Docker/AddContainer
+    ```
+
+    1. Open the quicklink, or go to the ![Docker](assets/images/Unraid%20-%20Tab%20Docker.png){: .inline-button } tab → ![Add Container](assets/images/Unraid%20-%20Docker%20Tab%20-%20Button%20Add%20Container.png){: .inline-button }
+    2. Open the **Template** list and select the template for your GPU (see [Step 3](choose-gpu-platform.md)): `immich-machine-learning` (CPU), `immich-machine-learning-cuda`, `immich-machine-learning-openvino` or `immich-machine-learning-rocm`. You find it under **Default templates**
+    3. Check that **Network Type** shows `Custom : immich_internal`
+
+With both options, the field must look like this before you continue:
+
+![Network Type with the value Custom : immich_internal](assets/images/Unraid%20-%20Template%20general%20-%20Network%20Type.png)
+
+## Fill out the form
+
+1. Configure:
     - **Name:** `immich-machine-learning` (the template pre-fills a name with a suffix such as `-cpu` or `-rocm`. Remove the suffix, because the Immich server looks up the ML service by this name.)
-    - **Network:** `immich_internal`
     - **Path: Model Cache:** `/mnt/user/appdata/immich/model-cache/` (default is fine as long as it points to a path with an SSD/NVMe for better performance)
     - **ROCM_OLDER_CARD** (ROCm template only): `true` for AMD cards from before RDNA 2, for example Polaris, Vega and RX 5000. Keep `false` for newer cards. The RX 6600 and RX 6700 need [a different setting](choose-gpu-platform.md#amd-cards-that-need-an-extra-setting).
-4. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container. With **ROCM_OLDER_CARD**, the first start takes 5 to 10 minutes. See [ROCm on Older AMD Cards](rocm-older-amd-cards.md).
+2. Hit ![Apply](assets/images/Unraid%20-%20Template%20general%20-%20Button%20Apply.png){: .inline-button } to start the container. With **ROCM_OLDER_CARD**, the first start takes 5 to 10 minutes. See [ROCm on Older AMD Cards](rocm-older-amd-cards.md).
 
 > [!NOTE]
 > - The models (more than 2 GB) are downloaded when you upload the first photo. Face recognition and search start after that.
