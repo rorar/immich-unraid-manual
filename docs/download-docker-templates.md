@@ -53,7 +53,7 @@ http://<your-unraid-ip>/Terminal
 Open the Unraid web interface and open the terminal (click the ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } icon in the top right corner of the navigation bar). Then download the templates you need.
 
 > [!NOTE]
-> `wget` downloads files from the web. The `-P` flag sets the download directory. The templates then appear under **Default templates** in the template list.
+> `wget` downloads files from the web. The `-P` flag sets the download directory. The `-N` flag replaces an older copy of the same template. Your containers and their settings do not change. The templates then appear under **Default templates** in the template list.
 
 > [!WARNING]
 > Do not save the templates to `templates-user`. Unraid stores your own settings there as `my-<container name>.xml`. If the original template is in the same folder, Unraid can open it in place of your settings, and your changes seem to be lost. Did you follow an older version of this guide? See the [FAQ](faq.md#q-why-are-my-container-settings-gone-when-i-edit-a-container).
@@ -63,7 +63,7 @@ Open the Unraid web interface and open the terminal (click the ![Terminal](asset
 The official database image of the Immich team, with PostgreSQL 19 and VectorChord 1.5.0:
 
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-postgres-official.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-postgres-official.xml
 ```
 
 > [!NOTE]
@@ -71,7 +71,7 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 
 ### **Valkey** (cache/message broker):
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-valkey.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-valkey.xml
 ```
 
 ### Machine Learning template (choose one based on your GPU):
@@ -79,22 +79,22 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 #### **CPU only** — no GPU acceleration:
 *CPU inference is possible but will be much slower for tasks like face recognition and CLIP-based search. Only recommended if you have a powerful CPU and a small library. Will work but expect slower performance and high load on the CPU.*
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning.xml
 ```
 
 #### **NVIDIA CUDA:**
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-cuda.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-cuda.xml
 ```
 
 #### **Intel OpenVINO:**
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-openvino.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-openvino.xml
 ```
 
 #### **AMD ROCm** — RDNA 2 or newer (RX 6000, RX 7000, RX 9000), older cards with [ROCM_OLDER_CARD](rocm-older-amd-cards.md):
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-rocm.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-machine-learning-rocm.xml
 ```
 
 ### Server template (choose one based on your GPU):
@@ -102,21 +102,21 @@ wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.
 
 #### **CPU only** — no GPU transcoding:
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server.xml
 ```
 
 #### **Intel QSV / AMD VAAPI** — uses `/dev/dri`:
 *You can also use your Intel iGPU ("inbuilt graphics card" in your CPU) for transcoding with Quick Sync Video (QSV) or your AMD GPU with VAAPI. Both use the same template since they both leverage `/dev/dri` for hardware acceleration.*
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server-qsv-vaapi.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server-qsv-vaapi.xml
 ```
 
 #### **NVIDIA NVENC** — uses `--runtime=nvidia`:
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server-nvenc.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/immich-server-nvenc.xml
 ```
 
 ### **PhotoMigrator** (for Google Takeout migration):
 ```bash
-wget -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/photomigrator.xml
+wget -N -P /boot/config/plugins/dockerMan/templates/ https://raw.githubusercontent.com/rorar/unraid-templates/main/templates/photomigrator.xml
 ```
