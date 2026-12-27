@@ -72,7 +72,7 @@ This version of the guide was tested with Immich v4.0.1, PhotoMigrator 5.0.0 and
 | 6 | [Valkey Setup](setup-valkey.md) | Redis-compatible cache/message broker |
 | 7 | [Machine Learning Setup](setup-machine-learning.md) | Face recognition, CLIP search, OCR |
 | 8 | [Immich Server Setup](setup-immich-server.md) | Main application — web UI, API, workers |
-| 9 | [Container Start Order](container-start-order-folderview3.md) | FolderView3 for correct startup sequence |
+| 9 | [Container Start Order](container-start-order-folderview3.md) | One folder for all containers, and the correct start order after a reboot |
 | 10 | [Setup, Verify & Configure](immich-setup-verify-and-configure.md) | Admin settings, image/video config, mobile apps, GPU verification |
 
 ### Google Takeout Migration
