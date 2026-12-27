@@ -33,6 +33,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_guide.py --site site
 
+      - name: Test the diagram in Chromium and WebKit
+        run: |
+          pip install --quiet -r requirements-test.txt
+          playwright install --with-deps chromium webkit > /dev/null
+          python scripts/dev/test_diagram.py --browser chromium --browser webkit
+
       # A new version of Zensical must not lose a page or a heading. So build the target branch with its own versions.
       - name: Get the target branch
         if: github.event_name == 'pull_request'
