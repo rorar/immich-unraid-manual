@@ -9,7 +9,7 @@ This step puts all Immich containers into one folder on the Docker page, sets th
     Run this command in the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal:
 
     ```bash
-    wget -qO- https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/setup-folder.sh | bash
+    wget -nv -O /tmp/setup-folder.sh https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/setup-folder.sh && bash /tmp/setup-folder.sh
     ```
 
     The command does these things:
