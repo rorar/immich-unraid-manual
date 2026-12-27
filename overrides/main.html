@@ -21,6 +21,18 @@
 
 {# The theme loads Mermaid from unpkg.com if a page has a diagram, but not if Mermaid is there already #}
 {% block scripts %}
-  {% if 'class="mermaid"' in page.content %}<script src="{{ 'javascripts/vendor/mermaid-tiny-12.4.1.js' | url }}"></script>{% endif %}
+  {% if 'class="mermaid"' in page.content %}
+  <script src="{{ 'javascripts/vendor/mermaid-tiny-12.4.1.js' | url }}"></script>
+  <script>
+    // Draw after the font is loaded. Otherwise the boxes are too small for the text.
+    (function (render) {
+      mermaid.render = function () {
+        var args = arguments;
+        function draw() { return render.apply(mermaid, args); }
+        return document.fonts.load("1em Inter").then(draw, draw);
+      };
+    })(mermaid.render);
+  </script>
+  {% endif %}
   {{ super() }}
 {% endblock %}

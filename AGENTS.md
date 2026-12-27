@@ -55,6 +55,6 @@ shellcheck scripts/*.sh scripts/dev/*.sh
 - Every pull request is compared with its target branch. A lost page or heading stops it. If only the versions change, every other difference stops it too. If a difference is correct, add it to `EXPECTED` in `scripts/dev/compare_site.py`.
 - If `main` itself does not build, this comparison fails for the repair too. The maintainer can merge it with the exception for administrators.
 - `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12.
-- `docs/fonts/` and `docs/javascripts/vendor/` hold copies of fonts and Mermaid, so that readers do not contact other servers. Dependabot does not update them. `check_guide.py` reports it if the theme needs another major version of Mermaid. Then take `mermaid.tiny.js` from the npm package `@mermaid-js/tiny`.
+- `docs/fonts/` and `docs/javascripts/vendor/` hold copies of fonts and Mermaid, so that readers do not load them from Google or unpkg.com. Dependabot does not update them. `check_guide.py` reports it if the theme needs another major version of Mermaid. Then take `mermaid.tiny.js` from the npm package `@mermaid-js/tiny`.
 - GitHub Actions use a commit hash, with the version as a comment
 - Dependabot opens pull requests for new versions. Merge them when the check is green.
