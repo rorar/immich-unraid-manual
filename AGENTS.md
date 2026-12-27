@@ -12,7 +12,7 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 
 ## Rules
 
-- A push to `main` publishes the site at once. Use a branch and a pull request.
+- `main` is protected. Use a branch and a pull request. A merge publishes the site at once.
 - Indent nested lists and code blocks inside lists with 4 spaces.
 - Write placeholders such as `<your-unraid-ip>` as inline code. The browser hides them otherwise.
 - An install page has two tabs: `Option A: Community Apps` and `Option B: Terminal`. Keep these labels unchanged, because the site links tabs by label. The store shows `<Name>` of a template, and the template list shows its file name.
