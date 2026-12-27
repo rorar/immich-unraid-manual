@@ -64,8 +64,8 @@ def fetch(url: str) -> bytes:
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 return response.read()
-        except urllib.error.URLError as error:
-            # Try again if the server has a short problem, but not if the file is missing
+        except OSError as error:
+            # Try again if the server or the connection has a short problem, but not if the file is missing
             if attempt == 3 or getattr(error, "code", 500) < 500:
                 raise
             time.sleep(5 * (attempt + 1))
@@ -303,21 +303,21 @@ def check_content(docs_dir: Path, ref: str) -> dict[str, ET.Element]:
 
 def check_live(required: set[str], commit: str) -> None:
     """Check that the website shows this version, and that all addresses that others link to work."""
-    # The address with ?v= is not in the cache, which keeps a page for 10 minutes
-    for attempt in range(12):
+    # A new version needs some seconds to reach all servers, and GitHub can keep an old answer for 10 minutes
+    for _ in range(22):
         try:
-            if fetch(f"{LIVE}version.txt?v={commit}-{attempt}").decode().strip() == commit:
+            if fetch(f"{LIVE}version.txt").decode().strip() == commit:
                 break
-        except urllib.error.URLError:
-            pass  # A new version needs some seconds to reach all servers
-        time.sleep(10)
+        except OSError:
+            pass
+        time.sleep(30)
     else:
         errors.append(f"The website does not show the version {commit}")
     for link in sorted(required):
         address, _, anchor = link.partition("#")
         try:
-            text = fetch(f"{LIVE}{address}?v={commit}").decode()
-        except urllib.error.URLError as error:
+            text = fetch(f"{LIVE}{address}").decode()
+        except OSError as error:
             errors.append(f"The page '{address}' does not open: {error}")
             continue
         if anchor and f'id="{anchor}"' not in text:

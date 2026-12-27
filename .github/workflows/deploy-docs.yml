@@ -10,7 +10,7 @@ permissions:
 
 # Finish a running deployment. Of all waiting ones, only the newest is published.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
