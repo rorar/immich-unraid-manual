@@ -6,15 +6,19 @@ repo_name: rorar/immich-unraid-manual
 
 theme:
   name: material
+  variant: modern
   custom_dir: overrides
   palette:
-    - scheme: default
+    # The first visit follows the setting of the device
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: indigo
       accent: deep purple
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-    - scheme: slate
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: indigo
       accent: deep purple
       toggle:
@@ -30,7 +34,6 @@ theme:
     - navigation.path
     - content.code.copy
     - content.tabs.link
-    - search.suggest
     - search.highlight
     - toc.follow
   icon:
@@ -91,3 +94,7 @@ extra_javascript:
 
 extra_css:
   - stylesheets/extra.css
+
+# docs/assets is a symbolic link. Zensical only follows it if the target is watched, otherwise all images are missing.
+watch:
+  - assets

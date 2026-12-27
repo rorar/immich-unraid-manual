@@ -26,9 +26,33 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Build the site
-        run: mkdocs build --strict
+        run: zensical build --clean --strict
 
       - name: Compare the guide with templates and releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_guide.py --site site
+
+      # A new version of Zensical must not lose a page or a heading. So build the target branch with its own versions.
+      - name: Get the target branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+          persist-credentials: false
+
+      - name: Compare with the target branch
+        if: github.event_name == 'pull_request'
+        shell: bash # stops at an error before the pipe
+        run: |
+          python -m venv before-venv
+          before-venv/bin/pip install --quiet -r before/requirements.txt
+          cd before
+          if [ -x ../before-venv/bin/zensical ]; then
+            ../before-venv/bin/zensical build --clean
+          else
+            ../before-venv/bin/mkdocs build
+          fi
+          cd ..
+          python scripts/dev/compare_site.py before/site site | tee -a "$GITHUB_STEP_SUMMARY"

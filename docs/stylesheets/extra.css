@@ -1,5 +1,5 @@
 /* Inline button images — sized to match surrounding text height.
-   !important needed to override MkDocs Material's default img sizing. */
+   !important needed to override the default img sizing of the theme. */
 .inline-button {
   height: auto !important;
   max-height: 1.25em !important;
@@ -10,8 +10,7 @@
 }
 
 /* IP Replacer — announcement bar below header
-   The announce block inherits white text from MkDocs Material footer styling,
-   so we must explicitly set color to override it. */
+   The colors are set here, so that they do not depend on the design of the theme. */
 .ip-replacer {
   display: flex;
   align-items: center;
@@ -164,4 +163,28 @@
 
 .mermaid-close-btn:hover {
   opacity: 1;
+}
+
+/* "Important" and "Caution" notes: Zensical has no style for them, and a caution must not
+   look like a normal note. They use the colors and icons of "tip" and "warning". */
+.md-typeset .admonition.important {
+  border-color: #00bfa5;
+  background-color: #00bfa51a;
+}
+
+.md-typeset .important > .admonition-title::before {
+  background-color: #00bfa5;
+  -webkit-mask-image: var(--md-admonition-icon--tip);
+  mask-image: var(--md-admonition-icon--tip);
+}
+
+.md-typeset .admonition.caution {
+  border-color: #ff9100;
+  background-color: #ff91001a;
+}
+
+.md-typeset .caution > .admonition-title::before {
+  background-color: #ff9100;
+  -webkit-mask-image: var(--md-admonition-icon--warning);
+  mask-image: var(--md-admonition-icon--warning);
 }

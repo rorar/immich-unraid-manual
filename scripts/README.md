@@ -8,7 +8,7 @@
 | [`check_guide.py`](check_guide.py) | GitHub Actions, on every pull request and once a week | Checks that the guide matches the templates and the current versions of Immich and PhotoMigrator, and that all links to templates and icons work. In the built site it checks addresses, links, images, the IP field, diagrams and the search. With `--live` it checks the published website. | Nothing |
 | [`dev/rehearse-upgrade.sh`](dev/rehearse-upgrade.sh) | Maintainers, before a new Immich or PostgreSQL version goes into the guide | Restores a database backup into its own containers, upgrades Immich and PostgreSQL, and compares the contents before and after | Only its own containers (`rehearsal-*`) and the folder that you name |
 | [`dev/measure-video-codecs.sh`](dev/measure-video-codecs.sh) | Maintainers, to check the codec table in Step 10 with a new GPU | Measures which video codecs a GPU can encode, with the ffmpeg of Immich and a generated test video | Only a temporary folder |
-| [`dev/compare_site.py`](dev/compare_site.py) | Maintainers, before an update of the site generator | Compares two builds of the website. A lost page or heading is an error, all other differences are shown. | Nothing |
+| [`dev/compare_site.py`](dev/compare_site.py) | GitHub Actions, on every pull request | Compares two builds of the website. A lost page or heading is an error, all other differences are shown. | Nothing |
 
 ## Examples
 

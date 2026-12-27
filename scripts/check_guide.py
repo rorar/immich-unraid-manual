@@ -272,8 +272,8 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
 
 def check_search(site: Path, pages: set[str]) -> None:
     """Every page must be in the search index."""
-    # MkDocs and Zensical use different places and names
-    for file, key in ((site / "search/search_index.json", "docs"), (site / "search.json", "items")):
+    # Zensical and MkDocs use different places and names
+    for file, key in ((site / "search.json", "items"), (site / "search/search_index.json", "docs")):
         if file.is_file():
             entries = json.loads(file.read_text(encoding="utf-8"))[key]
             found = {entry["location"].partition("#")[0].rstrip("/") or "." for entry in entries}
