@@ -15,15 +15,17 @@
   var STORAGE_KEY_IP = "immich-guide-unraid-ip";
   var STORAGE_KEY_PROTO = "immich-guide-unraid-proto";
 
-  // Match http://<your-unraid-ip> with optional port and path
-  var URL_PATTERN_RE = /http:\/\/&lt;your-unraid-ip&gt;(:\d+)?(\/[^\s<"]*)?/g;
-  // Match standalone <your-unraid-ip> (after URL patterns are handled)
+  // Match http://<your-unraid-ip> with optional port and path, or the placeholder alone.
+  // One pattern for both, so that the text of the reader is never searched again.
+  var URL_PATTERN_RE = /http:\/\/&lt;your-unraid-ip&gt;(:\d+)?(\/[^\s<"]*)?|&lt;your-unraid-ip&gt;/g;
+  // Match the placeholder anywhere
   var IP_PATTERN_RE = /&lt;your-unraid-ip&gt;/g;
 
   function escapeHtml(str) {
     var div = document.createElement("div");
     div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+    // Quotes too, because the text also goes into the href attribute of a link
+    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   /**
@@ -76,11 +78,12 @@
       var original = el.dataset.ipOriginal;
       if (!original) continue;
 
-      // Step 1: Replace full URL patterns
+      // Placeholder alone → plain text
       // URLs with a port (e.g. :2283) → clickable links (Immich/app URLs)
       // URLs without a port (e.g. /Terminal, /Docker) → plain text (Unraid UI, requires active session)
       URL_PATTERN_RE.lastIndex = 0;
       var result = original.replace(URL_PATTERN_RE, function (match, port, path) {
+        if (match.indexOf("http://") !== 0) return '<span class="ip-replaced">' + safeIp + "</span>";
         var p = port || "";
         var pa = path || "";
         var display = safeProto + "://" + safeIp + p + pa;
@@ -89,16 +92,12 @@
           // Has port → app URL → clickable link
           var href = safeProto + "://" + safeIp + p + pa;
           return '<a href="' + href + '" class="ip-link" target="_blank" rel="noopener">' +
-            display + '<span class="ip-link-icon" aria-hidden="true">\u00a0\u2197</span></a>';
+            display + "</a>";
         } else {
           // No port → Unraid UI path → plain text (user must copy-paste)
           return '<span class="ip-replaced">' + display + "</span>";
         }
       });
-
-      // Step 2: Replace remaining standalone placeholders → plain text
-      IP_PATTERN_RE.lastIndex = 0;
-      result = result.replace(IP_PATTERN_RE, '<span class="ip-replaced">' + safeIp + "</span>");
 
       el.innerHTML = result;
     }
