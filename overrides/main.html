@@ -18,3 +18,9 @@
 {% block htmltitle %}
   {% if page.url %}{{ super() }}{% else %}<title>{{ config.site_name }}</title>{% endif %}
 {% endblock %}
+
+{# The theme loads Mermaid from unpkg.com if a page has a diagram, but not if Mermaid is there already #}
+{% block scripts %}
+  {% if 'class="mermaid"' in page.content %}<script src="{{ 'javascripts/vendor/mermaid-tiny-12.4.1.js' | url }}"></script>{% endif %}
+  {{ super() }}
+{% endblock %}
