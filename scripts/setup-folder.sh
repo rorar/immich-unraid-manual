@@ -19,7 +19,19 @@ exists() { docker container inspect "$1" >/dev/null 2>&1; }
 docker info >/dev/null 2>&1 || fail "Docker is not running. Turn it on under Settings > Docker."
 missing=()
 for name in "${CONTAINERS[@]}"; do exists "$name" || missing+=("$name"); done
-((${#missing[@]} == 0)) || fail "These containers do not exist: ${missing[*]}. Install them first, and check their names."
+if ((${#missing[@]} > 0)); then
+    all=$(docker ps -a --format '{{.Names}}')
+    for name in "${missing[@]}"; do
+        # The templates pre-fill names such as immich-server-cpu, and the reader has to remove the last part
+        similar=$(grep "^$name-" <<<"$all" | paste -sd' ' | sed 's/ /, /g') || true
+        if [[ -n $similar ]]; then
+            echo "- $name: not found, but there is $similar. Edit this container and change its Name to $name." >&2
+        else
+            echo "- $name: not found. Install it first." >&2
+        fi
+    done
+    fail "Some containers are missing or have a different name. Nothing was changed. Fix this, then run this command again."
+fi
 for name in "${OPTIONAL[@]}"; do if exists "$name"; then CONTAINERS+=("$name"); fi; done
 
 if [[ ! -d $PLUGIN ]]; then
