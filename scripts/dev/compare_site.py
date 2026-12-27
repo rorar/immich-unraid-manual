@@ -19,7 +19,6 @@ REMOVED: set[str] = set()
 # mkdocs-callouts builds these two kinds of notes with the class of another one
 SAME_NOTE = {"important": "tip", "caution": "warning"}
 COUNTED = {"ol", "ul", "li", "table", "tr", "td", "pre", "blockquote", "details", "strong", "code"}
-VOID = {"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
 class Page(HTMLParser):
@@ -31,10 +30,13 @@ class Page(HTMLParser):
         self.headings: set[str] = set()
         self.parts: Counter[str] = Counter()
         self.words: list[str] = []
-        self.depth = 0  # inside <article>, counts the open elements
-        self.skip = 0  # inside a script, a style or the link sign of a heading
-        self.in_title = False
+        self.code: list[str] = []
+        self.depth = 0  # open <article> elements
+        self.skip = ""  # tag of a script, a style or the link sign of a heading, which are no content
+        self.in_title = self.in_code = False
         self.feed(path.read_text(encoding="utf-8"))
+        if not self.words:
+            sys.exit(f"{path} has no content area")
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {name: value or "" for name, value in attrs}
@@ -43,10 +45,13 @@ class Page(HTMLParser):
             self.in_title = True
         if not self.depth and not (tag == "article" and "md-content__inner" in classes):
             return
-        if tag not in VOID:
+        if tag == "article":
             self.depth += 1
-            if self.skip or tag in ("script", "style") or "headerlink" in classes:
-                self.skip += 1
+        if not self.skip and (tag in ("script", "style") or "headerlink" in classes):
+            self.skip = tag
+        if tag == "pre":
+            self.in_code = True
+            self.code.append("")
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6") and values.get("id"):
             self.headings.add(values["id"])
         if tag in COUNTED:
@@ -65,15 +70,20 @@ class Page(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
             self.in_title = False
-        if self.depth and tag not in VOID:
+        if tag == self.skip:
+            self.skip = ""
+        if tag == "pre":
+            self.in_code = False
+        if self.depth and tag == "article":
             self.depth -= 1
-            self.skip = max(0, self.skip - 1)
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title += data
         elif self.depth and not self.skip:
             self.words += data.split()
+            if self.in_code:
+                self.code[-1] += data
 
 
 def load(site: Path) -> dict[str, Page]:
@@ -93,11 +103,14 @@ def compare(old: Page, new: Page) -> list[str]:
     for part in sorted(old.parts.keys() | new.parts.keys()):
         if old.parts[part] != new.parts[part]:
             found.append(f"{part}: {old.parts[part]} before, {new.parts[part]} now")
-    # Compare without spaces, because the programs break lines at different places
+    # Compare text without spaces, because the programs break lines at different places
     if "".join(old.words) != "".join(new.words):
-        for line in difflib.unified_diff(old.words, new.words, "before", "now", lineterm="", n=2):
-            if not line.startswith(("---", "+++", "@@")):
-                found.append(f"text: {line}")
+        changes = list(difflib.unified_diff(old.words, new.words, lineterm="", n=2))[2:]
+        found.append("text: " + " ".join(line.strip() if line[0] == " " else f"[{line}]" for line in changes if line[:2] != "@@"))
+    # Spaces matter in a command
+    before, now = Counter(map(str.strip, old.code)), Counter(map(str.strip, new.code))
+    found += [f"code before: {code!r}" for code in (before - now).elements()]
+    found += [f"code now: {code!r}" for code in (now - before).elements()]
     return found
 
 

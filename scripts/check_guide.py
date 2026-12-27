@@ -215,13 +215,13 @@ def check_version(name: str, pattern: str, docs: str, latest: str) -> None:
 
 def guide_links(text: str) -> set[str]:
     """Return the pages and headings of this guide that a text links to."""
-    return {link.rstrip(".,;:") for link in re.findall(rf"{re.escape(LIVE)}([\w/#-]*)", text)}
+    return {link.rstrip(".,;:") for link in re.findall(rf"{re.escape(LIVE)}([^\s\"'<>()|`*]*)", text)}
 
 
 def check_nav(docs: Path) -> None:
     """Zensical does not report a menu entry without a page, and no program reports a page without a menu entry."""
-    nav = re.search(r"^nav:\n((?:[ #].*\n|\n)+)", Path("mkdocs.yml").read_text(encoding="utf-8"), re.MULTILINE)[1]
-    entries = set(re.findall(r"[\w/-]+\.md", nav))
+    nav = re.search(r"^nav:\n((?:[ #-].*(?:\n|\Z)|\n)+)", Path("mkdocs.yml").read_text(encoding="utf-8"), re.MULTILINE)
+    entries = set(re.findall(r"^ *- (?:.*: +)?[\"']?([^\"':#]+\.md)[\"']?\s*(?:#.*)?$", nav[1] if nav else "", re.MULTILINE))
     pages = {str(path.relative_to(docs)) for path in docs.rglob("*.md")}
     for page in sorted(entries - pages):
         errors.append(f"The menu links to {page}, but this page does not exist")
@@ -237,13 +237,13 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
     for link in sorted(required):
         address, _, anchor = link.partition("#")
         folder = (root / address).resolve()
-        if folder not in pages:
+        if folder not in pages and not folder.is_file():
             errors.append(f"Others link to the page '{address}', but the site does not have it")
-        elif anchor and anchor not in ids[folder]:
+        elif anchor and anchor not in ids.get(folder, ()):
             errors.append(f"Others link to the heading '{link}', but the page does not have it")
     for path in sorted(docs.rglob("*.md")):
         name = path.relative_to(docs).with_suffix("")
-        folder = root if str(name) == "index" else root / name
+        folder = root / (name.parent if name.name == "index" else name)
         if folder not in pages:
             errors.append(f"The site has no page for {path}")
         elif "```mermaid" in path.read_text(encoding="utf-8") and 'class="mermaid"' not in pages[folder]:
@@ -259,9 +259,10 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
             linked = (folder / target).resolve() if target else folder
             if linked in ids and urllib.parse.unquote(anchor) not in ids[linked]:
                 errors.append(f"Page '{page}' links to a missing heading: {link}")
-        files = re.findall(r'<(?:img|script) [^>]*?src="([^"]+)"', text) + re.findall(r'<link [^>]*?href="([^"]+\.css)"', text)
+        files = re.findall(r'<(?:img|script) [^>]*?src="([^"]+)"', text) + re.findall(r'<link [^>]*?href="([^"]+\.css(?:\?[^"]*)?)"', text)
         for source in map(html.unescape, files):
-            if not urllib.parse.urlsplit(source).scheme and not (folder / urllib.parse.unquote(source)).exists():
+            parts = urllib.parse.urlsplit(source)
+            if not parts.netloc and parts.scheme != "data" and not (folder / urllib.parse.unquote(parts.path)).exists():
                 errors.append(f"Page '{page}' uses a missing file: {source}")
     check_search(site, {str(folder.relative_to(root)) for folder in pages})
 
@@ -314,7 +315,7 @@ def main() -> int:
     summary = "Site checked"
     if not args.site_only:
         templates = check_content(args.docs, args.templates_ref)
-        required |= {link for template in templates.values() for link in guide_links(" ".join(template.itertext()))}
+        required |= {link for template in templates.values() for link in guide_links(html.unescape(ET.tostring(template, "unicode")))}
         summary = f"{len(templates)} templates checked"
     if args.site:
         check_site(args.site, args.docs, required)
