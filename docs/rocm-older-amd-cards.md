@@ -72,7 +72,7 @@ You do not need to do anything. If the new image has a different ROCm version, t
 Open the Unraid ![Terminal](assets/images/Unraid%20-%20Top%20Menu%20-%20Button%20Start%20Webterminal.png){: .inline-button } terminal (`http://<your-unraid-ip>/Terminal`) and run this command. It finds the most common problems and says what to do. It only reads settings and logs, and changes nothing.
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/check-rocm.sh | bash
+wget -nv -O /tmp/check-rocm.sh https://raw.githubusercontent.com/rorar/immich-unraid-manual/main/scripts/check-rocm.sh && bash /tmp/check-rocm.sh
 ```
 
 Example of the output:
@@ -84,7 +84,7 @@ PROBLEM  The image does not support gfx1010, and ROCM_OLDER_CARD is not set to t
          -> Edit immich-machine-learning, set ROCM_OLDER_CARD to true, and click Apply.
 ```
 
-Does your container have a different name? Then add it to the end: `| bash -s -- <container-name>`
+Does your container have a different name? Then add it to the end of the command: `bash /tmp/check-rocm.sh <container-name>`
 
 ### Log lines
 
