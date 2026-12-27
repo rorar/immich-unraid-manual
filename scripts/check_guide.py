@@ -253,11 +253,13 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
         if 'id="ip-input"' not in text:
             errors.append(f"Page '{page}' has no field for the IP address")
         for link in map(html.unescape, re.findall(r'<a [^>]*?href="([^"]+)"', text)):
-            target, _, anchor = link.partition("#")
-            if not anchor or urllib.parse.urlsplit(link).scheme:
+            parts = urllib.parse.urlsplit(link)
+            if parts.scheme or parts.netloc:
                 continue
-            linked = (folder / target).resolve() if target else folder
-            if linked in ids and urllib.parse.unquote(anchor) not in ids[linked]:
+            linked = (folder / urllib.parse.unquote(parts.path)).resolve()
+            if linked not in pages and not linked.is_file():
+                errors.append(f"Page '{page}' links to a missing page: {link}")
+            elif parts.fragment and linked in ids and urllib.parse.unquote(parts.fragment) not in ids[linked]:
                 errors.append(f"Page '{page}' links to a missing heading: {link}")
         files = re.findall(r'<(?:img|script) [^>]*?src="([^"]+)"', text) + re.findall(r'<link [^>]*?href="([^"]+\.css(?:\?[^"]*)?)"', text)
         for source in map(html.unescape, files):
