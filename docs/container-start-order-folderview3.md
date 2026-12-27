@@ -21,7 +21,10 @@ This step puts all Immich containers into one folder on the Docker page, sets th
 
     The command does not start or stop a container, and it keeps your other folders and the wait times of your other containers. FolderView3 sorts the autostart of all containers in the order of the Docker page, as it does each time you save a folder. If something is not clear, the command stops, keeps your settings as they are, and tells you what to do.
 
-    Do you use FolderView, FolderView2, FolderView Plus or FolderView Pro? Only one of these plugins can be installed at a time, so the command stops. Create the folder by hand in your plugin, or [move your folders to FolderView3](https://github.com/chodeus/folder.view3#migrating-from-folderview--folderview2) first.
+    Do you use a different folder plugin? Then the command stops, because two folder plugins would change the same page. This applies to FolderView, FolderView2, FolderView Plus, FolderView Pro, Docker Folder, Docker Folders, Simple Docker Folders and Simple Folders. You have two options:
+
+    - **Keep your plugin:** Create the folder there by hand. Then do the last two steps of Option B, so that Immich starts after a reboot and the database gets its head start.
+    - **Switch to FolderView3:** Remove your plugin first. FolderView3 can [import the folders](https://github.com/chodeus/folder.view3#migrating-from-folderview--folderview2) of FolderView, FolderView2 and FolderView Plus, if you export them before you remove the plugin.
 
     You can find a copy of the old settings in `/boot/config/plugins/folder.view3/backup-immich-folder/`.
 

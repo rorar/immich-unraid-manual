@@ -34,10 +34,22 @@ if ((${#missing[@]} > 0)); then
 fi
 for name in "${OPTIONAL[@]}"; do if exists "$name"; then CONTAINERS+=("$name"); fi; done
 
-# FolderView3 and its relatives change the same pages, so only one of them can be installed
-for other in folder.view:FolderView folder.view2:FolderView2 folderview.plus:"FolderView Plus" folderview.pro:"FolderView Pro"; do
-    if [[ -d ${PLUGIN%/*}/${other%%:*} ]]; then
-        fail "This command needs FolderView3, but ${other#*:} is installed, and only one FolderView plugin can be installed at a time. Nothing was changed. Create the Immich folder by hand in ${other#*:}, or move your folders to FolderView3 first. See the section Migrating at https://github.com/chodeus/folder.view3"
+# Two folder plugins would change the same Docker page, so stop if there is a different one
+declare -A OTHERS=(
+    [folder.view]="FolderView" [folder.view2]="FolderView2" [folderview.plus]="FolderView Plus" [folderview.pro]="FolderView Pro"
+    [docker.folder]="Docker Folder" [simple.docker.folders]="Simple Docker Folders" [simple.folders]="Simple Folders"
+    [unraid-docker-folders-modern]="Docker Folders"
+)
+for other in "${!OTHERS[@]}"; do
+    if [[ -d ${PLUGIN%/*}/$other ]]; then
+        name=${OTHERS[$other]}
+        echo "This command needs FolderView3, but the folder plugin $name is installed. You have two options:" >&2
+        echo "- Keep $name and create the Immich folder there by hand." >&2
+        echo "- Remove $name, then run this command again. Your folders in $name are not taken over." >&2
+        case $other in folder.view | folder.view2 | folderview.plus)
+            echo "  FolderView3 can import them if you export them first: https://github.com/chodeus/folder.view3#migrating-from-folderview--folderview2" >&2 ;;
+        esac
+        fail "A different folder plugin is installed. Nothing was changed."
     fi
 done
 
