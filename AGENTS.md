@@ -34,4 +34,11 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 ```bash
 pip install -r requirements.txt
 mkdocs build --strict
+shellcheck scripts/*.sh scripts/dev/*.sh
 ```
+
+## Versions
+
+- `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12.
+- GitHub Actions use a commit hash, with the version as a comment
+- Dependabot opens pull requests for new versions. Merge them when the check is green.
