@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 import time
 import urllib.error
 import urllib.parse
@@ -23,6 +24,7 @@ from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com"
 TEMPLATES = f"{RAW}/rorar/unraid-templates"
+UBLOCK = f"{RAW}/uBlockOrigin/uAssets/master/filters/filters-general.txt"
 GUIDE = f"{RAW}/rorar/immich-unraid-manual/main/"
 # Template variables that contain the name of another container
 HOST_VARIABLES = {"DB_HOSTNAME", "DB_HOST", "REDIS_HOSTNAME", "IMMICH_URL"}
@@ -153,6 +155,22 @@ def check_buttons(docs: Path) -> None:
                     errors.append(f"{path}:{number} shows the button '{name}' as text, but there is an image of it")
 
 
+def check_copy_commands(docs: Path) -> None:
+    """uBlock Origin blocks the copy button for commands that look like an attack, such as 'wget ... | bash'."""
+    rule = re.search(
+        r"^\*,.*?prevent-clipboard-write, /(.+)/msi, domAlert.*?excludeMatches, /(.+)/i\)", fetch(UBLOCK).decode(), re.MULTILINE
+    )
+    if not rule:
+        print("NOTE: The clipboard rule of uBlock Origin was not found, so the copy buttons were not checked")
+        return
+    blocked, allowed = re.compile(rule[1], re.M | re.S | re.I), re.compile(rule[2], re.I)
+    for path in sorted(docs.glob("*.md")):
+        for block in re.finditer(r"^( *)```\w*\n(.*?)^\1```", path.read_text(encoding="utf-8"), re.M | re.S):
+            command = textwrap.dedent(block[2]).strip()
+            if blocked.search(command) and not allowed.search(command):
+                errors.append(f"{path}: uBlock Origin blocks the copy button for this command: {command[:120]}")
+
+
 def check_database(templates: dict[str, ET.Element], immich: str) -> None:
     compose = fetch(f"{RAW}/immich-app/immich/{immich}/docker/docker-compose.yml").decode()
     expected = re.search(r"image: (ghcr\.io/immich-app/postgres:[^\s@]+)", compose)[1]
@@ -211,6 +229,7 @@ def main() -> int:
     check_template_names((args.docs / "download-docker-templates.md").read_text(encoding="utf-8"), templates)
     check_install_tabs(args.docs, templates)
     check_buttons(args.docs)
+    check_copy_commands(args.docs)
     check_database(templates, immich)
     check_version("Immich", r"Immich-(v\d+[\d.]*)", docs, immich)
     check_version("PhotoMigrator", r"PhotoMigrator (\d+[\d.]*\d)", docs, latest_release("jaimetur/PhotoMigrator"))

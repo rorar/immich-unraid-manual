@@ -17,6 +17,7 @@ Guide for Immich on Unraid, built with MkDocs Material and published with GitHub
 - Write placeholders such as `<your-unraid-ip>` as inline code. The browser hides them otherwise.
 - An install page has two tabs: `Option A: Community Apps` and `Option B: Terminal`. Keep these labels unchanged, because the site links tabs by label. The store shows `<Name>` of a template, and the template list shows its file name.
 - Test a store quicklink in Unraid. The search does not always find names with hyphens.
+- Do not write `wget ... | bash`. uBlock Origin blocks the copy button for it. Use `wget -nv -O /tmp/<script> <url> && bash /tmp/<script>`.
 - Show a button as an image if `assets/images/` has one. Copy the notation from another page, with `{: .inline-button }`.
 - Icons belong into `templates/docker_icons/` of unraid-templates. Do not link to icons in other projects.
 - State which versions a page was tested with, and name what was not tested.
