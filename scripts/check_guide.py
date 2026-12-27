@@ -235,6 +235,9 @@ def check_site(site: Path, docs: Path, required: set[str]) -> None:
     root = site.resolve()
     pages = {path.parent.resolve(): path.read_text(encoding="utf-8") for path in site.rglob("index.html")}
     ids = {folder: set(re.findall(r'\sid="([^"]+)"', text)) for folder, text in pages.items()}
+    for name in ("404.html", "sitemap.xml"):
+        if not (site / name).is_file():
+            errors.append(f"The site has no {name}")
     for link in sorted(required):
         address, _, anchor = link.partition("#")
         folder = (root / address).resolve()

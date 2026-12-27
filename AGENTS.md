@@ -51,7 +51,8 @@ shellcheck scripts/*.sh scripts/dev/*.sh
 
 - The settings stay in `mkdocs.yml`, which Zensical reads too. Do not add a `zensical.toml`, because Zensical then ignores `mkdocs.yml`.
 - Zensical ignores plugins that it does not know, without a message. Look them up in [its list](https://zensical.org/docs/compatibility/mkdocs/plugins/) first.
-- Every pull request is compared with its target branch. A lost page or heading stops it. If you removed one on purpose, add it to `REMOVED` in `scripts/dev/compare_site.py`.
+- Every pull request is compared with its target branch. A lost page or heading stops it. If only the versions change, every other difference stops it too. If a difference is correct, add it to `EXPECTED` in `scripts/dev/compare_site.py`.
+- If `main` itself does not build, this comparison fails for the repair too. The maintainer can merge it with the exception for administrators.
 - `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12.
 - GitHub Actions use a commit hash, with the version as a comment
 - Dependabot opens pull requests for new versions. Merge them when the check is green.

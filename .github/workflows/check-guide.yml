@@ -55,4 +55,9 @@ jobs:
             ../before-venv/bin/mkdocs build
           fi
           cd ..
-          python scripts/dev/compare_site.py before/site site | tee -a "$GITHUB_STEP_SUMMARY"
+          # If the content is the same, for example for a new version of Zensical, the pages must be the same too
+          strict=--strict
+          for path in docs assets overrides mkdocs.yml; do
+            diff -rq "before/$path" "$path" > /dev/null || strict=
+          done
+          python scripts/dev/compare_site.py $strict before/site site | tee -a "$GITHUB_STEP_SUMMARY"

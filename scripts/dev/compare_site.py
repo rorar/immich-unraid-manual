@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Compare two builds of the website, for example before and after an update of the site generator.
 
-Usage: python scripts/dev/compare_site.py OLD NEW
+Usage: python scripts/dev/compare_site.py [--strict] OLD NEW
 
 OLD and NEW are folders with a built site. A page or a heading that is missing in NEW is an error, because
 others link to it. All other differences are only shown: titles, text, notes, lists, tables, tabs, code and images.
+With --strict they are errors too. Use it if nobody changed the content, for example for a new version of the generator.
 """
 
 import argparse
 import difflib
+import fnmatch
 import sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
-# Pages ("faq/") and headings ("faq/#some-heading") that were removed on purpose
-REMOVED: set[str] = set()
+# Differences that are correct, as patterns for the lines of the output, for example "The address /old-page/ is lost"
+EXPECTED: list[str] = []
 # mkdocs-callouts builds these two kinds of notes with the class of another one
 SAME_NOTE = {"important": "tip", "caution": "warning"}
 COUNTED = {"ol", "ul", "li", "table", "tr", "td", "pre", "blockquote", "details", "strong", "code"}
@@ -116,6 +118,7 @@ def compare(old: Page, new: Page) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--strict", action="store_true", help="every difference is an error")
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
     args = parser.parse_args()
@@ -123,20 +126,17 @@ def main() -> int:
     old, new = load(args.old), load(args.new)
     lost = [name for name in old if name not in new]
     lost += [f"{name}#{heading}" for name in old if name in new for heading in sorted(old[name].headings - new[name].headings)]
-    lost = [address for address in lost if address not in REMOVED]
-    differences = 0
-    for name in old:
-        if name in new:
-            for difference in compare(old[name], new[name]):
-                print(f"/{name}: {difference}")
-                differences += 1
-    for name in new.keys() - old.keys():
-        print(f"/{name}: new page")
-    for address in lost:
-        print(f"ERROR: The address /{address} is lost")
+    errors = [f"The address /{address} is lost" for address in lost]
+    others = [f"/{name}: {text}" for name in old if name in new for text in compare(old[name], new[name])]
+    others += [f"/{name}: new page" for name in new if name not in old]
+    if args.strict:
+        errors, others = errors + others, []
+    errors = [line for line in errors if not any(fnmatch.fnmatchcase(line, pattern) for pattern in EXPECTED)]
+    for line in others + [f"ERROR: {line}" for line in errors]:
+        print(line)
     headings = sum(len(page.headings) for page in old.values())
-    print(f"{len(old)} pages and {headings} headings compared: {len(lost)} addresses lost, {differences} other differences")
-    return 1 if lost else 0
+    print(f"{len(old)} pages and {headings} headings compared: {len(errors)} errors, {len(others)} other differences")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
