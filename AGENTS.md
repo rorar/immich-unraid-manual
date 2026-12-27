@@ -39,6 +39,13 @@ mkdocs build --strict
 shellcheck scripts/*.sh scripts/dev/*.sh
 ```
 
+## Publishing
+
+- A merge into `main` starts `deploy-docs.yml`: build and check, publish, then check the live website. `version.txt` on the website names the published commit.
+- To go back to an older version, open its run under Actions and re-run the job `deploy`. This works for 30 days, and only for runs that also have the jobs `build` and `verify`. Then revert the pull request, because the next merge publishes `main` again.
+- Older runs only write to the branch `gh-pages`, which is not published any more. To go back to that time, set **Settings > Pages > Source** to this branch and revert the workflow.
+- Do not re-run only the job `build`. It adds a second artifact, and `deploy` then stops.
+
 ## Versions
 
 - `requirements.txt` holds fixed versions with checksums. Do not edit it. Change `requirements.in`, then run `pip-compile --generate-hashes --strip-extras requirements.in` with Python 3.12.

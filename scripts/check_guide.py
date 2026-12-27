@@ -2,6 +2,7 @@
 """Check that the guide still matches the Unraid templates and current releases.
 
 Usage: python scripts/check_guide.py [--site site] [--site-only] [--templates-ref main]
+       python scripts/check_guide.py --live <commit>
 
 The checks cover problems that broke the guide in the past: renamed containers,
 dead links to templates and icons, a database path that the database rejects,
@@ -63,8 +64,8 @@ def fetch(url: str) -> bytes:
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 return response.read()
-        except urllib.error.URLError as error:
-            # Try again if the server has a short problem, but not if the file is missing
+        except OSError as error:
+            # Try again if the server or the connection has a short problem, but not if the file is missing
             if attempt == 3 or getattr(error, "code", 500) < 500:
                 raise
             time.sleep(5 * (attempt + 1))
@@ -300,11 +301,35 @@ def check_content(docs_dir: Path, ref: str) -> dict[str, ET.Element]:
     return templates
 
 
+def check_live(required: set[str], commit: str) -> None:
+    """Check that the website shows this version, and that all addresses that others link to work."""
+    # A new version needs some seconds to reach all servers, and GitHub can keep an old answer for 10 minutes
+    for _ in range(22):
+        try:
+            if fetch(f"{LIVE}version.txt").decode().strip() == commit:
+                break
+        except OSError:
+            pass
+        time.sleep(30)
+    else:
+        errors.append(f"The website does not show the version {commit}")
+    for link in sorted(required):
+        address, _, anchor = link.partition("#")
+        try:
+            text = fetch(f"{LIVE}{address}").decode()
+        except OSError as error:
+            errors.append(f"The page '{address}' does not open: {error}")
+            continue
+        if anchor and f'id="{anchor}"' not in text:
+            errors.append(f"Others link to the heading '{link}', but the live page does not have it")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--docs", type=Path, default=Path("docs"))
     parser.add_argument("--site", type=Path, help="folder with the built site")
     parser.add_argument("--site-only", action="store_true", help="check only the built site, without a network connection")
+    parser.add_argument("--live", metavar="COMMIT", help="check only the live website, which must show this version")
     parser.add_argument("--templates-ref", default="main", help="branch or commit of rorar/unraid-templates")
     args = parser.parse_args()
     if args.site_only and not args.site:
@@ -313,9 +338,12 @@ def main() -> int:
     required = set(LINKED_ELSEWHERE)
     for path in (Path("README.md"), *sorted(Path("scripts").rglob("*.sh"))):
         required |= guide_links(path.read_text(encoding="utf-8"))
-    check_nav(args.docs)
     summary = "Site checked"
-    if not args.site_only:
+    if args.live:
+        check_live(required, args.live)
+    else:
+        check_nav(args.docs)
+    if not args.site_only and not args.live:
         templates = check_content(args.docs, args.templates_ref)
         required |= {link for template in templates.values() for link in guide_links(html.unescape(ET.tostring(template, "unicode")))}
         summary = f"{len(templates)} templates checked"
