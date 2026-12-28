@@ -19,7 +19,7 @@ http://<your-unraid-ip>/Apps?search=rorar+immich
 
 > [!IMPORTANT]
 > - Install the containers one after the other, in the order of the table below.
-> - Community Apps replaces the network `immich_internal` with a different one, for example `br0`. The containers then do not find each other. Set **Network Type** to `Custom : immich_internal` in every form.
+> - Check **Network Type** in every form. It must be `Custom : immich_internal`, otherwise the containers do not find each other. Community Apps 2026.12.24 and older replaces it with a different network, for example `br0`. This [fault](https://github.com/unraid/community.applications/issues/321) is repaired in the preview version 2026.12.27.
 > - The store has other Immich templates too. Use the names from the table. The cards show **rorar's Repository** or **Official Container** below the name.
 
 ## Template names

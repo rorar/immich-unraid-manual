@@ -38,7 +38,7 @@ http://<your-unraid-ip>/Terminal
 ```bash
 docker network create immich_internal
 ```
-4. Check **Network Type** in the settings form of each container in the next steps. It must show `Custom : immich_internal`. If you install from Community Apps, you have to select it yourself, because Community Apps selects a different network.
+4. Check **Network Type** in the settings form of each container in the next steps. It must show `Custom : immich_internal`. If you install from Community Apps 2026.12.24 or older, you have to select it yourself, because these versions select a different network.
 
 > [!NOTE]
 > If you delete the Docker image or the Docker folder later, the network is deleted too. Run the command from step 3 again before you reinstall the containers.

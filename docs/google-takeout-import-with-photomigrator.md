@@ -20,7 +20,7 @@ Use the option that you chose in [Step 4](download-docker-templates.md). The gui
     1. Open the quicklink, or go to the ![Apps](assets/images/Unraid%20-%20Tab%20Apps.png){: .inline-button } tab and search for `rorar photomigrator`
     2. Find `photomigrator` and click ![Install](assets/images/Unraid%20-%20Tab%20Apps%20-%20Button%20Install.png){: .inline-button }. If Unraid opens the details of the app at once, click the button there.
     3. If the window **Attention** appears, read the requirements and click **OK**. Unraid opens the settings form.
-    4. Set **Network Type** to `Custom : immich_internal`. Community Apps does not keep the network of the template. It selects a different one, for example `Custom : br0`.
+    4. Check **Network Type**. If it does not show `Custom : immich_internal`, change it. Community Apps 2026.12.24 and older selects a different network, for example `Custom : br0`.
 
 === "Option B: Terminal"
 
