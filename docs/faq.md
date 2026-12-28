@@ -42,7 +42,7 @@ Only the Immich server needs a port mapping (2283) so you can access the web UI 
 getaddrinfo ENOTFOUND immich-vectorchord-db
 ```
 
-This happens if you installed a container from Community Apps and did not change the network. Community Apps replaces `immich_internal` with a different network, for example `br0`. On `br0`, the container also gets its own address in your home network, so other devices can reach it.
+This happens if you installed a container from Community Apps 2026.12.24 or older and did not change the network. These versions replace `immich_internal` with a different network, for example `br0`. On `br0`, the container also gets its own address in your home network, so other devices can reach it.
 
 1. Find the containers with the wrong network. Use the command from [Step 8](setup-immich-server.md#check-the-names-and-networks).
 2. Click the icon of the container and select ![Edit](assets/images/Unraid%20-%20Docker%20Tab%20-%20Dropdown-Menu%20Dropdown-Context%20-%20Button%20Edit.png){: .inline-button }
